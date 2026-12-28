@@ -5,28 +5,47 @@ Rooms become 320x156 and sprites a fixed height. Previews are saved at 4x with h
 """
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 ROOMS = ["landing-hall", "workshop", "garden", "crew-hall", "chamber", "bridge"]
 SPRITES = {"teo": (48, 99), "lodger": (40, 50)}  # largest height, largest width
 ROOM, SCREEN, ZOOM = (320, 156), (320, 180), 4
-# Floors that are too bright for Teo to stand out on: first floor row, brightness.
-DIM_FLOOR = {"chamber": (112, 0.42), "garden": (112, 0.7)}
+# Hand lighting before the colours are reduced: (left, top, right, bottom, brightness).
+# Raises clues that would sink into the dark, and dims floors that would hide Teo.
+LIGHT = {
+    "landing-hall": [(284, 8, 320, 108, 1.6), (8, 48, 66, 108, 1.35)],
+    "workshop": [(222, 26, 320, 108, 1.7), (0, 108, 200, 156, 0.8)],
+    "garden": [(238, 74, 278, 112, 1.35), (100, 92, 136, 106, 1.25)],
+    "crew-hall": [(0, 114, 320, 156, 0.72)],
+    "chamber": [(0, 110, 320, 156, 0.8), (38, 92, 98, 104, 1.2)],
+    "bridge": [(188, 18, 318, 88, 1.9), (0, 0, 320, 156, 1.15)],
+}
 
 # Chosen by hand. The lamp colours are used only in Tiller's chamber.
 LAMPS = "a85a08 f09a1c ffd98a 12307a 2c62e0 9cc6ff"
 SHARED = """
-08080d 14141c 22222c 34353f 4a4b55 676973 8b8d95 b9bbbf e6e6e2
+08080d 14141c 22222c 34353f 4a4b55 676973 8b8d95 b9bbbf
 1c1212 35211b 55352a 7a4e38 a07050
+3e3733 62564e
 4a3214 7d5518 b07f22 dcae4a
 3c1219 6e1f28 a5343a
 8a3a20 c55f2e e98b48 c9824e eeb07a
-10200f 203a18 3a5e20 5f8a2a 98b848 5fa377 a6dca8 dcf5d2
-1d1030 321c4c 4d2e6c 6f4790
-56647c 7f8ea6
+10200f 203a18 3a5e20 5fa377
+242416 45442c 4e6438 747d4a
+1d1030 281c34 321c4c 4d2e6c
+56647c
 d8c896 f4e8c4
 """
+# Each picture uses only part of the palette, so its own colours survive the reduction.
+LEAVE_OUT = {
+    "workshop": "45442c 4e6438 747d4a 242416 281c34 1d1030",
+    "garden": "1c1212 14141c 22222c 34353f 3e3733 281c34 1d1030 6e1f28 3c1219",
+    "crew-hall": "4e6438 203a18 3a5e20 10200f 281c34 1d1030",
+    "chamber": "281c34 1d1030 321c4c 4d2e6c",
+    "bridge": "14141c 22222c 34353f 3e3733 242416 45442c 4e6438 747d4a 5fa377 10200f 203a18 3a5e20",
+    "lodger": "3c1219 6e1f28 a5343a 4a3214 7d5518 55352a 7a4e38 3e3733 45442c 242416",
+}
 
 
 def room(name):
@@ -34,10 +53,11 @@ def room(name):
     h = round(im.width * ROOM[1] / ROOM[0])
     top = max(0, (im.height - h) // 2)
     im = im.crop((0, top, im.width, min(im.height, top + h))).resize(ROOM, Image.BOX)
-    if name in DIM_FLOOR:
-        y, level = DIM_FLOOR[name]
-        floor = im.crop((0, y, ROOM[0], ROOM[1]))
-        im.paste(ImageEnhance.Brightness(floor).enhance(level), (0, y))
+    for *box, level in LIGHT.get(name, []):
+        soft = Image.new("L", ROOM, 0)
+        soft.paste(255, box)
+        soft = soft.filter(ImageFilter.GaussianBlur(3))  # no hard edge around the light
+        im = Image.composite(ImageEnhance.Brightness(im).enhance(level), im, soft)
     return im
 
 
@@ -97,9 +117,15 @@ def sheet(frames, pad=10):
 rooms = {n: room(n) for n in ROOMS}
 sprites = {n: figures(n) for n in SPRITES}
 assert len(set((SHARED + LAMPS).split())) == 48
-shared, chamber = make_palette(SHARED), make_palette(SHARED + LAMPS)
-rooms = {n: to_palette(i, chamber if n == "chamber" else shared) for n, i in rooms.items()}
-sprites = {n: [to_palette(f, shared) for f in fs] for n, fs in sprites.items()}
+
+
+def palette_for(name):
+    colours = (SHARED + (LAMPS if name == "chamber" else "")).split()
+    return make_palette(" ".join(c for c in colours if c not in LEAVE_OUT.get(name, "").split()))
+
+
+rooms = {n: to_palette(i, palette_for(n)) for n, i in rooms.items()}
+sprites = {n: [to_palette(f, palette_for(n)) for f in fs] for n, fs in sprites.items()}
 for n, i in rooms.items():
     save(i, n)
 for n, fs in sprites.items():
@@ -119,10 +145,12 @@ line = "Use engraving pen on lever labels"
 x = (320 - len(line) * 6) // 2
 for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
     d.text((x + dx, 144 + dy), line, font=font, fill=(8, 8, 13))
-d.text((x, 144), line, font=font, fill=(244, 232, 196))
+d.text((x, 144), line, font=font, fill=(185, 187, 191))
 save(scr, "mock-screen")
 
 used = set()
 for i in rooms.values():
     used |= {c for _, c in i.getcolors(65536)}
+spare = [c for c in (SHARED + LAMPS).split() if tuple(bytes.fromhex(c)) not in used]
+print("unused in rooms:", " ".join(spare))
 print("room colours in use:", len(used), "| figures:", {n: [f.size for f in fs] for n, fs in sprites.items()})
