@@ -181,6 +181,41 @@ The engraving pen and tape stay in the inventory to the end. The game is mostly 
 - **The Lodger:** moves as a few overlapping ribbons, animated in six frames.
 - **From concept to game art:** Astra's images are references. A script reduces them to size and palette, then each one is cleaned up by hand-placed edits. Nothing goes in straight from the generator.
 
+### Concept images
+Made for this game with Astra, then reduced by `tools/reduce_art.py` to 320×156 (rooms) or 48 pixels tall (Teo), using one shared 48-colour palette. Shown at 4×. The full-size originals are in `concepts/source/`.
+
+**Mock game screen**, with Teo at real size:
+
+![Mock game screen](concepts/mock-screen.png)
+
+**Landing Hall** (also the style reference for the others):
+
+![Landing Hall](concepts/landing-hall.png)
+
+**Garden:**
+
+![Garden](concepts/garden.png)
+
+**Crew Hall:**
+
+![Crew Hall](concepts/crew-hall.png)
+
+**Tiller's Chamber:**
+
+![Tiller's Chamber](concepts/chamber.png)
+
+**Bridge:**
+
+![Bridge](concepts/bridge.png)
+
+**Teo Marsh:**
+
+![Teo Marsh](concepts/teo.png)
+
+**The Lodger**, frightened and calm:
+
+![The Lodger](concepts/lodger.png)
+
 ## 10. Sound
 
 Everything is original, made with OpenAI's Sound plugin, one sound at a time, then trimmed, balanced and layered.
