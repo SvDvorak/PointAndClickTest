@@ -1,0 +1,54 @@
+# Every sound in the game: name | kind | seconds | loudness | what it should sound like
+# kind: loop (joined end to start), music (stereo, kept whole), effect (trimmed, mono)
+# loudness: average level in dB for loops and music, peak level in dB for effects
+
+drone | loop | 24 | -24 | The engine of an enormous old spacecraft heard through its hull: a very deep, steady, slightly uneven metallic drone with a slow throb about once every two seconds. No melody, no hiss, no events, no beginning or end. Constant level throughout.
+landing | loop | 26 | -36 | Room tone of a huge, empty, abandoned hall made of metal, at night. Almost silent: very faint moving air, a distant low creak now and then, one tired lamp buzzing very softly. No music, no voices, no footsteps.
+workshop | loop | 26 | -36 | Room tone of a small, cold, oily metal workshop on a derelict ship. Faint cold air in pipes, a slow drip on steel every few seconds, a loose metal plate ticking softly. No music, no voices, no machines running.
+garden | loop | 26 | -35 | Room tone of a damp, overgrown, dying indoor farm in a sealed metal ship. Water dripping on leaves, dry leaves stirring slightly, one weak lamp humming. No birds, no insects, no wind, no music, no voices.
+crew | loop | 26 | -37 | Room tone of an empty steel sleeping hall. Very still, a close dull hum, bunk chains shifting slightly now and then. Lonely. No music, no voices, no snoring.
+chamber | loop | 26 | -34 | Room tone of an old hospital ship's tank room. Thick liquid moving slowly behind glass, soft irregular bubbles, a faint slow double pulse like a tired heart, low electrical hum. No music, no voices, no beeps.
+bridge | loop | 26 | -40 | Nearly complete silence in a dead armoured control room. Only the faintest low air tone and, very rarely, metal contracting with cold. No music, no voices, no beeps, no machines.
+pump_rattle | loop | 12 | -27 | A big rusty wheel-driven air pump running badly out of balance: a tired rattle that builds, then a hard metal bang once every two seconds, very regular. Inside a metal room. No music.
+pump_hum | loop | 12 | -34 | A big old wheel-driven air pump running smoothly and evenly at last: a warm, low, steady hum with a soft turning rhythm. Calm. No bangs, no music.
+hiss | loop | 10 | -36 | Air escaping steadily through a hairline crack in thick window glass: a thin, constant, slightly whistling hiss. No other sounds.
+lodger_hum | loop | 14 | -32 | A gentle, strange, living hum from a large flat floating creature that is content. Low, warm, wavering slightly, somewhere between a cello and a purring animal. Not a melody, no words.
+
+arrival | music | 44 | -27 | Dark, lonely, sparse ambient music for an empty space station. 50 beats per minute, minor key. A low bowed string drone, a few slow, distant, detuned piano notes with long gaps, a faint metallic shimmer. Uneasy, never heroic, no drums. Fades to nothing at the end.
+tiller | music | 60 | -28 | A slow, tender, exhausted theme for an old living machine that has waited alone for thirty years. Soft low clarinet over a quiet pump organ, four long phrases, minor key, 54 beats per minute. Courteous and sad, never sentimental, no drums. Ends quietly.
+letter | music | 56 | -26 | Music for good news that comes thirty-one years late. Starts from silence with one held string note, then slowly gathers strings and soft piano, warm at last but still restrained, minor turning to major near the end, 58 beats per minute. No drums, no choir, no triumph. Fades out gently.
+ending | music | 75 | -26 | Quiet closing music for a dark story that ends with a small, honest hope. Slow piano and low strings, the same lonely mood as an empty ship but settled now, 56 beats per minute. Long spaces between phrases, no drums, no swelling climax. Ends on a held chord fading to silence.
+
+burn | effect | 5 | -3 | A vast ship's old engines suddenly firing, heard from inside the hull: a violent low boom, the whole metal structure shuddering and groaning, loose things rattling and sliding, then dying away. No music, no voices.
+tremor | effect | 3.5 | -9 | Old engines changing direction, heard from deep inside a big metal hull: a short dull shudder with a low strained groan, then stillness.
+tear | effect | 4 | -5 | Somewhere below, a thick steel hull plate slowly tears open: a long, dull, strained shriek of metal, muffled by several decks, ending in a heavy crack.
+lever | effect | 1.5 | -8 | One heavy old industrial lever pulled down: a stiff scrape and a solid, deep clack that takes hold. Close.
+lever_dead | effect | 1.2 | -13 | An old industrial lever flicked with no power behind it: one small, hollow, useless click. Close.
+gust | effect | 3 | -8 | A sudden strong gust of air from a ventilation duct in a metal hall, then a metal shutter slamming closed.
+horn | effect | 3.5 | -4 | A huge old ship's horn sounded once inside a metal hall: very loud, deep, harsh, slightly broken, with a long echo.
+shudder | effect | 3 | -9 | Something very large and alive shifts its weight on the other side of a thick metal wall: a slow, soft, heavy drag and a deep shiver. No growl, no voice.
+doors | effect | 3 | -7 | Two heavy, corroded sliding doors getting power for the first time in years: a relay thunk, a groaning slide, and a dull stop. Metal hall echo.
+hatch | effect | 2.5 | -9 | A thick steel ship's hatch swings open on stiff hinges and stops with a dull knock. Close.
+unlock | effect | 1.6 | -9 | A heavy electric bolt inside a steel hatch withdraws by itself: a hum and a solid double clunk, from across a room.
+ladder | effect | 2.2 | -14 | Someone in work boots climbing a few rungs of an old metal ladder, unhurried.
+step | effect | 0.6 | -20 | One single quiet footstep of a worn work boot on a metal deck plate. Dry and close.
+pickup | effect | 0.7 | -16 | A small solid metal object lifted from a metal surface by a hand. Short and close.
+engrave | effect | 2.2 | -12 | A hand-held electric engraving pen cutting short strokes into steel: a fine, dry, buzzing scratch in six or seven strokes. Close.
+soil | effect | 1.6 | -14 | Dry earth scooped up with a metal cup. Close.
+pour | effect | 2 | -13 | A cupful of dry earth tipped into a hollow metal pan. Close.
+uncurl | effect | 3.5 | -12 | A large, soft, leathery creature slowly unwraps itself from a metal pipe and drifts into the air, letting out one low, relieved, humming breath. Gentle, not a monster.
+alarm | effect | 2.5 | -9 | A weak old air alarm in a damp metal room: three flat, tired, rasping electric tones, then it cuts off.
+sign | effect | 1.8 | -15 | A pen writing a short signature on thick old paper. Close and quiet.
+page | effect | 1.2 | -14 | One large, thick, old paper page turned slowly. Close.
+pages | effect | 9.5 | -8 | The pages of one large old book turning by themselves: a few slowly, then faster and faster until they are a rushing flutter, then the last page falls and everything is still.
+tape | effect | 2 | -13 | A long strip of strong sealing tape pulled off its roll, torn, and pressed flat with a palm.
+seal | effect | 1.5 | -13 | A thin hiss of escaping air chokes off and stops as it is covered.
+relay | effect | 1 | -14 | One heavy old electrical relay switches over: a solid clunk and a lamp starting to buzz.
+core_out | effect | 3 | -9 | A glass cylinder is unlocked and lifted from an old machine: a soft pneumatic release, a slide of glass on metal, and the machine's hum winding down to nothing.
+core_in | effect | 2.6 | -9 | A glass cylinder is pushed back into an old machine: a slide of glass on metal, a firm click, and a low hum winding up again.
+stop | effect | 6 | -7 | A gigantic ship's engines shut down for good, heard from inside the hull: the deep drone sinks slowly lower and lower, the metal settles with a few long creaks, and then there is nothing at all.
+name | effect | 1.6 | -20 | One soft, slightly worn announcement chime from an old ship's loudspeaker: a single low bell-like tone with a little crackle.
+paper | effect | 1 | -16 | A stiff sheet of old paper touched and unfolded once. Close.
+cube | effect | 3 | -10 | A small device in the hand wakes up: one clear, cold, rising electric tone, steady and clean, with a slight tremble at the end.
+fold | effect | 4.5 | -6 | Space itself folding shut once: a vast, deep, soft inward rush like a breath drawn in by something enormous, bending in pitch, then a muffled closing thud and silence.
+burn_home | effect | 9 | -5 | A gigantic old ship's engines light once, evenly and calmly, and settle into one steady, warm, powerful burn, heard from inside the hull. Nothing shakes, nothing rattles.

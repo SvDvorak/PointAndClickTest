@@ -50,7 +50,7 @@ static class Pointer
 
 sealed class TitleScreen : IScreen
 {
-    readonly Picture _view = Picture.Load("views/outside.png");
+    readonly Outside _view = new();
     readonly Choices _choices;
     int _x = -1, _y = -1;
     public bool DrawsPointer => true;
@@ -68,12 +68,13 @@ sealed class TitleScreen : IScreen
     public void Update(Controls c)
     {
         (_x, _y) = (c.X, c.Y);
+        _view.Update(1 / 60.0);
         _choices.Update(c);
     }
 
     public void Draw(Canvas canvas)
     {
-        canvas.Draw(_view, 0, 0);
+        _view.Draw(canvas);
         foreach (var x in new[] { 23, 22 })     // twice, so the strokes are two pixels thick
         {
             CarvingPage.Write(canvas, "title", "SEVENTY-THREE", x, 20);

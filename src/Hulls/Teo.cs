@@ -15,6 +15,7 @@ sealed class Teo
     public double X, Y;
     public bool FacingLeft;
     public bool Walking { get; private set; }
+    public bool Talking;
     public int HeadTop => (int)Y - 49;
 
     public Teo()
@@ -75,12 +76,16 @@ sealed class Teo
 
     int Frame()
     {
-        var (first, count) = _poses[_pose];
-        return first + _pose switch
+        var pose = _pose == "stand" && Talking ? "talk" : _pose;
+        var (first, count) = _poses[pose];
+        return first + pose switch
         {
             "walk" => (int)(_walked / PixelsPerFrame) % count,
-            "stand" or "front" or "back" => (int)(_time / 1.7) % count,
+            "stand" or "front" or "back" or "sit" or "cube" => (int)(_time / 1.7) % count,
             "climb" => (int)(_time / 0.28) % count,
+            "talk" => (int)(_time / 0.45) % count,
+            "carve" => (int)(_time / 0.16) % count,
+            "rise" => Math.Min(count - 1, (int)(_time / 0.45)),
             _ => Math.Min(count - 1, (int)(_time / 0.22)),
         };
     }

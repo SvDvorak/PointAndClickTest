@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 ROOMS = ["landing-hall", "workshop", "garden", "crew-hall", "chamber", "bridge"]
+VIEWS = ["outside"]                              # fill the whole screen
 SPRITES = {"teo": (48, 99), "lodger": (40, 50)}  # largest height, largest width
 ROOM, SCREEN, ZOOM = (320, 156), (320, 180), 4
 # Hand lighting before the colours are reduced: (left, top, right, bottom, brightness).
@@ -20,6 +21,7 @@ LIGHT = {
     "garden": [(0, 112, 320, 156, 0.85), (238, 74, 278, 112, 1.35), (100, 92, 136, 106, 1.25)],
     "crew-hall": [(0, 114, 320, 156, 0.72)],
     "chamber": [(0, 110, 320, 156, 0.8), (38, 92, 98, 104, 1.2)],
+    "outside": [(100, 40, 310, 122, 1.35)],
     "bridge": [(188, 18, 318, 88, 1.9), (0, 0, 320, 156, 1.15)],
 }
 
@@ -45,17 +47,18 @@ LEAVE_OUT = {
     "crew-hall": "4e6438 203a18 3a5e20 10200f 281c34 1d1030",
     "chamber": "281c34 1d1030 321c4c 4d2e6c",
     "bridge": "14141c 22222c 34353f 3e3733 242416 45442c 4e6438 747d4a 5fa377 10200f 203a18 3a5e20",
+    "outside": "14141c 3c1219 6e1f28 a5343a 10200f 203a18 3a5e20 5fa377 e98b48 c55f2e",
     "lodger": "3c1219 6e1f28 a5343a 4a3214 7d5518 55352a 7a4e38 3e3733 45442c 242416",
 }
 
 
-def room(name):
+def room(name, size=ROOM):
     im = Image.open(SRC / f"{name}.png").convert("RGB")
-    h = round(im.width * ROOM[1] / ROOM[0])
+    h = round(im.width * size[1] / size[0])
     top = max(0, (im.height - h) // 2)
-    im = im.crop((0, top, im.width, min(im.height, top + h))).resize(ROOM, Image.BOX)
+    im = im.crop((0, top, im.width, min(im.height, top + h))).resize(size, Image.BOX)
     for *box, level in LIGHT.get(name, []):
-        soft = Image.new("L", ROOM, 0)
+        soft = Image.new("L", size, 0)
         soft.paste(255, box)
         soft = soft.filter(ImageFilter.GaussianBlur(3))  # no hard edge around the light
         im = Image.composite(ImageEnhance.Brightness(im).enhance(level), im, soft)
@@ -115,7 +118,7 @@ def sheet(frames, pad=10):
     return im
 
 
-rooms = {n: room(n) for n in ROOMS}
+rooms = {n: room(n) for n in ROOMS} | {n: room(n, SCREEN) for n in VIEWS}
 sprites = {n: figures(n) for n in SPRITES}
 assert len(set((SHARED + LAMPS).split())) == 48
 

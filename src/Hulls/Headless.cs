@@ -149,6 +149,14 @@ sealed class Headless : IHost
             Shot("pause", _screen!);
             _screen!.Update(new Controls(1, 1, false, false, false, true));
             Expect(_screen == game, "Escape again goes back to the same game");
+            foreach (var (state, times) in new[] { ("outside", new[] { 0.0 }), ("outside_burn", [0.5, 3, 7]), ("fold_1", [0.4, 0.9, 1.6]), ("fold_2", [0.5, 1.0, 1.8]), ("gone", [0]) })
+                foreach (var time in times)
+                {
+                    var view = new Outside { State = state };
+                    view.Update(time);
+                    view.Draw(_canvas);
+                    _canvas.Save(Path.Combine(Files.Home, $"view-{state}-{time * 10:00}.bmp"));
+                }
             var pages = new BookPages(Font);
             var at = 0.0;
             foreach (var time in new[] { 1, 6, 8, 13, 17 })

@@ -1,0 +1,133 @@
+"""Make the game's sounds with the Sound plugin in Codex, from the list in tools/sounds.txt.
+
+Codex gets no internet access. It asks the plugin for each clip and leaves the clip's private
+link in a file. This script downloads the clip, deletes the link, and then trims, levels and
+loops the sound. Raw clips are kept in art/sounds, so changing a level doesn't make a new clip.
+
+Usage: python tools/make_sounds.py name name ...   (only these)
+       python tools/make_sounds.py --all           (everything that has no raw clip yet)
+       python tools/make_sounds.py --finish        (only redo the trimming and levelling)
+"""
+import subprocess
+import sys
+import tempfile
+import wave
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW, OUT = ROOT / "art/sounds", ROOT / "assets/sounds"
+HOME = Path.home()
+CODEX = HOME / "AppData/Local/Programs/OpenAI/Codex/bin/codex.exe"
+RATE, PER_RUN, AT_ONCE = 32000, 3, 3
+
+
+def sounds():
+    out = {}
+    for line in (ROOT / "tools/sounds.txt").read_text(encoding="utf-8").splitlines():
+        if line and line[0] != "#":
+            name, kind, seconds, level, text = [p.strip() for p in line.split("|", 4)]
+            out[name] = dict(kind=kind, seconds=float(seconds), level=float(level), text=text)
+    return out
+
+
+def make(names, listed):
+    """One Codex run for a few clips. Returns a line of news for each."""
+    saver = max((HOME / ".codex/plugins").rglob("audiogen/*/skills/generate-audio/scripts/save_track.py"), key=lambda p: p.parts)
+    folder = Path(tempfile.mkdtemp(prefix="sounds-"))
+    clips = "\n".join(f"{i}. File {n}.json, {listed[n]['seconds']} seconds: {listed[n]['text']}" for i, n in enumerate(names, 1))
+    brief = f"""Use the Sound plugin (audiogen, generate-audio skill, generate_audio tool) to generate exactly {len(names)} clips, one call for each. Submit each clip once and never make a second version.
+
+{clips}
+
+This run has no internet access, so do NOT download anything. As soon as a clip is finished, use the node_repl js tool to write its WAV's original, complete resource_link object (including its _meta) as single-line JSON to the file named above, in the current working directory. A trusted local script reads those files afterwards and deletes them.
+
+Never print a link, a task ID or the contents of those files. Do not synthesise sound with code, use another model, change any settings or install anything. If a clip is blocked or fails, leave it and go on with the next.
+
+Reply with one line for each clip: its name and "ready", or the reason it failed."""
+    done = subprocess.run([str(CODEX), "exec", "-m", "gpt-6.3-astra", "-c", 'model_reasoning_effort="high"', "-s", "workspace-write",
+                           "--skip-git-repo-check", "--ephemeral", "--color", "never", "-C", str(folder), "-o", "last.txt", "-"],
+                          input=brief, text=True, encoding="utf-8", capture_output=True, cwd=folder, timeout=1500)
+    news = []
+    for n in names:
+        link = folder / f"{n}.json"
+        if not link.exists():
+            said = (folder / "last.txt").read_text(encoding="utf-8") if (folder / "last.txt").exists() else f"exit {done.returncode}"
+            news.append(f"{n}: NOT MADE. {said[:300]}")
+            continue
+        place = folder / n
+        place.mkdir()
+        got = subprocess.run([sys.executable, "-I", str(ROOT / "tools/fetch_sound.py"), str(saver), str(link)], cwd=place, capture_output=True, text=True, timeout=300)
+        link.unlink()
+        files = list(place.rglob("*.wav"))
+        if got.returncode or not files:
+            news.append(f"{n}: NOT DOWNLOADED. {got.stdout.strip().splitlines()[-1][:200] if got.stdout.strip() else 'no reason given'}")
+            continue
+        (RAW / f"{n}.wav").write_bytes(files[0].read_bytes())
+        news.append(f"{n}: made")
+    return news
+
+
+def read(path):
+    with wave.open(str(path)) as w:
+        assert w.getsampwidth() == 2, path
+        data = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").reshape(-1, w.getnchannels()).astype(np.float64) / 32768
+        return data, w.getframerate()
+
+
+def resample(data, rate):
+    if rate == RATE:
+        return data
+    n = round(len(data) * RATE / rate)
+    spectrum = np.fft.rfft(data, axis=0)[: n // 2 + 1]
+    spectrum[int(len(spectrum) * 0.95):] = 0
+    return np.fft.irfft(spectrum, n, axis=0) * n / len(data)
+
+
+db = lambda v: 20 * np.log10(max(v, 1e-9))
+
+
+def finish(name, s):
+    data, rate = read(RAW / f"{name}.wav")
+    data = resample(data, rate)
+    if s["kind"] != "music":
+        data = data.mean(axis=1, keepdims=True)
+    loud = np.abs(data).max(axis=1)
+    if s["kind"] == "effect":
+        on = np.flatnonzero(loud > loud.max() * 0.01)                  # 40 dB below the peak counts as silence
+        data = data[max(0, on[0] - 160): on[-1] + 1600]
+        data = data * 10 ** (s["level"] / 20) / np.abs(data).max()
+        fade = min(len(data) // 4, RATE // 12)
+        data[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        data[:64] *= np.linspace(0, 1, 64)[:, None]
+    else:
+        if s["kind"] == "loop":
+            edge, n = int(0.4 * RATE), int(1.5 * RATE)                  # drop the ends, then blend the tail into the start
+            data = data[edge:-edge]
+            up = np.sin(np.linspace(0, np.pi / 2, n))[:, None]
+            head = data[:n] * up + data[-n:] * up[::-1]
+            data = np.concatenate([head, data[n:-n]])
+        level = 10 ** (s["level"] / 20) / np.sqrt((data ** 2).mean())
+        data = data * min(level, 0.9 / np.abs(data).max())
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+        w.setnchannels(data.shape[1])
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+    jump = np.abs(data[0] - data[-1]).max() if s["kind"] == "loop" else 0
+    return f"{name:12} {s['kind']:6} {len(data) / RATE:5.1f} s  peak {db(np.abs(data).max()):6.1f} dB  average {db(np.sqrt((data ** 2).mean())):6.1f} dB" + (f"  step at the join {jump:.4f}" if s["kind"] == "loop" else "")
+
+
+if __name__ == "__main__":
+    RAW.mkdir(parents=True, exist_ok=True)
+    listed = sounds()
+    want = [] if "--finish" in sys.argv else [n for n in listed if not (RAW / f"{n}.wav").exists()] if "--all" in sys.argv else sys.argv[1:]
+    groups = [want[i:i + PER_RUN] for i in range(0, len(want), PER_RUN)]
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        for news in pool.map(lambda g: make(g, listed), groups):
+            print("\n".join(news), flush=True)
+    for n in listed if "--finish" in sys.argv or "--all" in sys.argv else want:
+        if (RAW / f"{n}.wav").exists():
+            print(finish(n, listed[n]))

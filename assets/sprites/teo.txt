@@ -7,3 +7,9 @@ stagger 14 2
 front 16 2
 back 18 2
 climb 20 2
+talk 22 3
+sit 25 2
+carve 27 4
+cube 31 2
+fall 33 2
+rise 35 2

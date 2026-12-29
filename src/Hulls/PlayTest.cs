@@ -232,9 +232,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         expect(File.ReadAllLines(Files.Asset("credits.txt")).All(l => host.Font.Measure(l) <= 310), "the credits fit");
         var missing = _book.Rooms.Values.Select(r => $"rooms/{r.Picture}.png")
             .Concat(_book.Rooms.Values.SelectMany(r => r.Pieces).Select(p => $"pieces/{p.Picture}.png"))
-            .Concat(_book.Rules.SelectMany(r => r.Steps).Where(s => s.Do == "view" && s.Text != "none").Select(s => $"views/{s.Text}.png"))
             .Distinct().Where(f => !File.Exists(Files.Asset(f))).ToList();
         expect(missing.Count == 0, "every picture exists " + string.Join(" ", missing));
+        expect(_book.Rules.SelectMany(r => r.Steps).Where(s => s.Do == "view" && s.Text != "none").All(s => Outside.States.Contains(s.Text)), "every outside view exists");
         var icons = Icons.Load();
         expect(_book.Items.Values.SelectMany(i => i.Icons).All(i => icons.ContainsKey(i.Icon)), "every item has its icon");
         Files.Log($"     {says.Count} spoken lines, {_book.Carvings.Count} close-ups, {_book.Rules.Count} rules");

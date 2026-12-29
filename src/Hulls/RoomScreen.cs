@@ -34,7 +34,7 @@ sealed class RoomScreen : IScreen
     CarvingPage? _page;
     double _pageLeft;                   // above zero: the page closes by itself
     BookPages? _book;
-    Picture? _view;                     // a full-screen picture instead of the room
+    Outside? _view;                     // the station from outside, instead of the room
     string? _group;                     // the conversation that is open
     Choices? _choices;
     Rule? _next;                        // waiting for Teo to get there
@@ -129,6 +129,8 @@ sealed class RoomScreen : IScreen
             return;
         }
         _teo.Update(Frame);
+        _view?.Update(Frame);
+        _teo.Talking = _speech?.Who == "teo";
         if (_playing)
         {
             if (c.Skip) SkipScene();
@@ -278,7 +280,10 @@ sealed class RoomScreen : IScreen
             case "arrive": Arrive(_from); break;
             case "talk": _group = step.Text; break;
             case "leave": _group = null; break;
-            case "view": _view = step.Text == "none" ? null : Load("views/" + step.Text); break;
+            case "view":
+                if (step.Text == "none") _view = null;
+                else (_view ??= new Outside()).State = step.Text;
+                break;
             case "dark" or "light":
                 (_lightGoal, _lightSpeed, _wait) = (step.Do == "light" ? 1 : 0, 1 / step.Number, step.Number);
                 break;
@@ -336,7 +341,7 @@ sealed class RoomScreen : IScreen
         canvas.Fill(0, 0, Canvas.Width, Canvas.Height, Canvas.Colour("08080d"));
         var (shake, light) = Lurch();
         if (_book != null) _book.Draw(canvas);
-        else if (_view != null) { canvas.Draw(_view, 0, 0); canvas.Dim(_light); }
+        else if (_view != null) { _view.Draw(canvas); canvas.Dim(_light); }
         else
         {
             canvas.Draw(Load("rooms/" + _room.Picture), shake, 0);

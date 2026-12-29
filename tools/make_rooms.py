@@ -214,55 +214,31 @@ def creature():
 
 
 def views():
-    """Placeholder pictures of the station from outside, until its real art is made."""
+    """The station from outside, split into the sky and the station, so that the station can move."""
     VIEWS.mkdir(exist_ok=True)
+    im = Image.open(SRC / "outside.png").convert("RGB")
+    black, box = (8, 8, 13), (100, 40, 312, 124)
+    station = im.crop(box).convert("RGBA")
+    # Everything connected to the edge through black is sky. Black inside the wreck stays black.
+    px, sky, todo = station.load(), set(), [(x, y) for x in range(station.width) for y in (0, station.height - 1)] + [(x, y) for y in range(station.height) for x in (0, station.width - 1)]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in sky or not (0 <= x < station.width and 0 <= y < station.height) or px[x, y][:3] != black:
+            continue
+        sky.add((x, y))
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    for x, y in sky:
+        px[x, y] = (0, 0, 0, 0)
+    inner = station.getbbox()
+    station.crop(inner).save(VIEWS / "station.png")
+    print("station", station.crop(inner).size, "at", box[0] + inner[0], box[1] + inner[1])
+    im.paste(black, box)
     rnd = random.Random(73)
-    sky = Image.new("RGB", (320, 180), (8, 8, 13))
-    d = ImageDraw.Draw(sky)
-    for _ in range(170):
-        sky.putpixel((rnd.randrange(320), rnd.randrange(180)), rnd.choice([c("34353f"), c("4a4b55"), c("676973"), c("b9bbbf")])[:3])
-    d.ellipse((196, 92, 420, 316), fill=c("4a3214")[:3])
-    d.ellipse((206, 100, 430, 324), fill=c("35211b")[:3])
-    d.ellipse((226, 116, 450, 340), fill=c("1c1212")[:3])
-    sky.save(VIEWS / "gone.png")
-
-    station = Image.new("RGBA", (190, 90), (0, 0, 0, 0))
-    d = ImageDraw.Draw(station)
-    tones = ["22222c", "34353f", "3e3733", "281c34", "242416", "35211b", "45442c", "4a4b55"]
-    for i in range(73):     # one hull each
-        x, y = min(170, max(20, rnd.gauss(95, 38))), min(75, max(15, rnd.gauss(45, 13)))
-        w, h = rnd.randrange(10, 40), rnd.randrange(4, 13)
-        if rnd.random() < 0.25:
-            w, h = h, w
-        box = [int(v) for v in (max(0, x - w / 2), max(0, y - h / 2), min(189, x + w / 2), min(89, y + h / 2))]
-        d.rectangle(box, fill=c(rnd.choice(tones)))
-        d.line([(box[0], box[1]), (box[2], box[1])], fill=c(rnd.choice(["4a4b55", "62564e", "676973"])))
-        d.line([(box[0], box[3]), (box[2], box[3])], fill=c("08080d"))
-        if rnd.random() < 0.12:
-            d.point(((box[0] + box[2]) // 2, (box[1] + box[3]) // 2), fill=c("dcae4a"))
-
-    def scene(name, body, at, extra=None):
-        out = sky.copy()
-        out.paste(body, at, body)
-        if extra:
-            extra(ImageDraw.Draw(out))
-        out.save(VIEWS / f"{name}.png")
-
-    def burn(d):
-        for y, long in ((82, 34), (95, 44), (108, 30)):
-            for i, tone in enumerate(("12307a", "2c62e0", "9cc6ff")):
-                d.line([(92 - long + i * 10, y), (92, y)], fill=c(tone)[:3], width=5 - i * 2)
-    scene("outside", station, (84, 56))
-    scene("outside_burn", station, (84, 56), burn)
-    # Folded once down the middle, then again.
-    once = Image.new("RGBA", (95, 90), (0, 0, 0, 0))
-    left = station.crop((0, 0, 95, 90))
-    right = station.crop((95, 0, 190, 90)).transpose(Image.FLIP_LEFT_RIGHT)
-    once.paste(left, (0, 0), left)
-    once.paste(right, (0, 0), right)
-    scene("fold_1", once, (132, 56), lambda d: d.line([(226, 60), (226, 142)], fill=c("c55f2e")[:3]))
-    twice = once.crop((0, 0, 95, 45)).resize((48, 45), Image.NEAREST)
-    scene("fold_2", twice, (156, 78), lambda d: d.line([(156, 123), (203, 123)], fill=c("c55f2e")[:3]))
+    for _ in range(110):
+        x, y = rnd.randrange(320), rnd.randrange(150)
+        if im.getpixel((x, y)) == black:
+            im.putpixel((x, y), tuple(bytes.fromhex(rnd.choice(["22222c", "34353f", "34353f", "4a4b55", "676973"]))))
+    im.save(VIEWS / "sky.png")
 
 
 for folder in (ROOMS, PIECES):

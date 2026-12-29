@@ -213,6 +213,45 @@ def climb(i):
 
 FRAMES += [("front", [still(10, 31), still(10, 31, 1)]), ("back", [still(70, 91), still(70, 91, 1)]), ("climb", [climb(0), climb(1)])]
 
+
+def carve(i):
+    """From behind, with the pen hand up against the wall. The hand travels a little between frames."""
+    im = still(70, 91)
+    for y in range(17, 32):                         # take the hanging right arm away
+        for x in range(MID + 6, W):
+            im.putpixel((x, y), (0, 0, 0, 0))
+    for y in range(31, 40):                         # and its hand, but not the pouch
+        for x in range(MID + 7, W):
+            im.putpixel((x, y), (0, 0, 0, 0))
+    for y in range(17, 31):
+        if im.getpixel((MID + 5, y))[3]:
+            im.putpixel((MID + 5, y), INK)
+    hand = (MID + 8 + i, FLOOR - 41 + (i % 2))
+    outline_first(im, lambda l: limb(l, [hand, (hand[0], hand[1] + 1)], 1.4, SKIN))
+    outline_first(im, lambda l: limb(l, [(MID + 6, FLOOR - 34), (MID + 11, FLOOR - 33), (hand[0], hand[1] + 3)], 2.0, SLEEVE))
+    for n, h in enumerate(("b07f22", "9cc6ff")):    # the pen
+        im.putpixel((hand[0] - 1 - n, hand[1] - 1 - n), rgb(h))
+    return im
+
+
+def cube(i):
+    """The return cube held in front of her, lit."""
+    im = side(*STAND, (22, 88), (16, 84), lean=0.8 + 0.4 * i)
+    for y in range(5):
+        for x in range(5):
+            im.putpixel((MID + 11 + x, FLOOR - 32 + y), rgb("9cc6ff" if y == 0 or x == 0 else "12307a" if x == 4 or y == 4 else "2c62e0"))
+    return im
+
+
+FRAMES += [
+    ("talk", [side(*STAND, (6, 40), (-4, 4)), side(*STAND, (10, 58), (-3, 5), lean=0.6), side(*STAND, (4, 28), (-3, 5), lean=0.6)]),
+    ("sit", [side((9, 0, 0), (7, 0, 0), (22, 62), (16, 56), drop=8.5, lean=-0.6), side((9, 0, 0), (7, 0, 0), (23, 63), (17, 57), drop=8.8, lean=-0.2)]),
+    ("carve", [carve(0), carve(1), carve(2), carve(1)]),
+    ("cube", [cube(0), cube(1)]),
+    ("fall", [side((8, 1, 0.2), (3, 0, 0), (-50, -20), (60, 80), drop=7, lean=-5), side((11, 0, -0.4), (8, 0, -0.3), (-40, -12), (-24, 0), drop=13.5, lean=-5)]),
+    ("rise", [side((4, 0, 0), (-4, 1, 0.3), (40, 25), (10, 30), drop=8, lean=7), side((3, 0, 0), (-3, 0, 0), (30, 40), (0, 20), drop=3, lean=4)]),
+]
+
 every = [f for _, fs in FRAMES for f in fs]
 strip = Image.new("RGBA", (W * len(every), H))
 for i, f in enumerate(every):
