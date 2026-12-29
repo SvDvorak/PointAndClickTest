@@ -326,7 +326,7 @@ Made for this game with Astra, then reduced by `tools/reduce_art.py` to real gam
 
 ## 10. Sound
 
-Everything is original, made with OpenAI's Sound plugin, one sound at a time. One script then fetches, trims, levels and checks each file, and joins the ends of loops. Claude can't hear, so you approve each sound by listening.
+Everything is original, made with OpenAI's Sound plugin, one sound at a time. One script then fetches, trims, levels and checks each file, and joins the ends of loops. Six sounds that the plugin didn't get right are built by the same script: the engines running down (from the drone itself), the smooth pump, the Lodger's hum, the air alarm, the tearing hull and the turning page. Codex then listens to every sound without knowing what it is for, and those that don't sound like what they are get remade. Claude can't hear, so you approve each sound by listening.
 - **Ambience:** one loop per room, over an engine drone that rises and falls with the turns. When ARITHMETIC comes out, the drone stops for the first time. That silence is the biggest sound cue in the game.
 - **Music:** four short pieces: arrival, Tiller's theme, the letter, and the ending. Silence elsewhere.
 - **Key effects:** airlock, levers, horn, pump (rattling and humming), engraving, pages turning, the Lodger's hum.

@@ -1,7 +1,7 @@
 # Every sound in the game: name | kind | seconds | loudness | what it should sound like
 # kind: loop (joined end to start), music (stereo, kept whole), effect (trimmed, mono),
-#       impact (an effect that must start at once, so any quiet lead-in is cut),
-#       made here (built by tools/make_sounds.py from another sound)
+#       impact (an effect that must start at once, so any quiet lead-in is cut)
+# "Built by the script" means tools/make_sounds.py makes it without asking for a clip.
 # loudness: average level in dB for loops and music, peak level in dB for effects
 
 drone | loop | 24 | -24 | The engine of an enormous old spacecraft heard through its hull: a very deep, steady, slightly uneven metallic drone with a slow throb about once every two seconds. No melody, no hiss, no events, no beginning or end. Constant level throughout.
@@ -12,9 +12,9 @@ crew | loop | 26 | -37 | A very quiet, steady, low electrical hum in an empty ro
 chamber | loop | 26 | -34 | Room tone of an old hospital ship's tank room. Thick liquid moving slowly behind glass, soft irregular bubbles, a faint slow double pulse like a tired heart, low electrical hum. No music, no voices, no beeps.
 bridge | loop | 26 | -40 | Nearly complete silence in a dead armoured control room. Only the faintest low air tone and, very rarely, metal contracting with cold. No music, no voices, no beeps, no machines.
 pump_rattle | loop | 12 | -27 | A big rusty wheel-driven air pump running badly out of balance: a tired rattle that builds, then a hard metal bang once every two seconds, very regular. Inside a metal room. No music.
-pump_hum | loop | 12 | -34 | One smooth, steady, low electric motor hum, like a large refrigerator or a transformer heard from two metres away, with a very soft slow swell once every three seconds. Warm and calm. No water, no bubbles, no knocks, no rattle, no clicks, no music.
+pump_hum | loop | 12 | -34 | Built by the script: steady motor tones, a little air, one soft turn every three seconds.
 hiss | loop | 10 | -36 | A completely even, unbroken, thin high hiss of air leaking through a tiny crack, like a slow puncture. Exactly the same loudness from start to end. No bursts, no scraping, no spraying, no other sounds.
-lodger_hum | loop | 14 | -32 | A gentle, contented hum, like a very large cat purring softly inside a warm wooden cello: low, soft, close and affectionate, rising and falling slowly like calm breathing. Comforting, not ominous. Not machinery, no melody, no words.
+lodger_hum | loop | 14 | -32 | Built by the script: a warm chord that breathes and purrs.
 
 arrival | music | 44 | -27 | Dark, lonely, sparse ambient music for an empty space station. 50 beats per minute, minor key. A low bowed string drone, a few slow, distant, detuned piano notes with long gaps, a faint metallic shimmer. Uneasy, never heroic, no drums. Fades to nothing at the end.
 tiller | music | 60 | -28 | A slow, tender, exhausted theme for an old living machine that has waited alone for thirty years. Soft low clarinet over a quiet pump organ, four long phrases, minor key, 54 beats per minute. Courteous and sad, never sentimental, no drums. Ends quietly.
@@ -23,7 +23,7 @@ ending | music | 75 | -26 | Quiet closing music for a dark story that ends with 
 
 burn | impact | 5 | -3 | A vast ship's old engines suddenly firing, heard from inside the hull: a violent low boom, the whole metal structure shuddering and groaning, loose things rattling and sliding, then dying away. No music, no voices.
 tremor | impact | 3.5 | -9 | Old engines changing direction, heard from deep inside a big metal hull: a short dull shudder with a low strained groan, then stillness.
-tear | effect | 4 | -5 | Real recording style: a big sheet of thick steel is slowly bent until it tears, heard through walls from far away. A long, dull, groaning metal screech and then one heavy crack. Only metal. No electronic sounds, no bubbling, no creature.
+tear | effect | 4 | -5 | Built by the script: the hatch's squeal and slam, slowed down until it is a hull.
 lever | effect | 1.5 | -8 | One heavy old industrial lever pulled down: a stiff scrape and a solid, deep clack that takes hold. Close.
 lever_dead | effect | 1.2 | -13 | An old industrial lever flicked with no power behind it: one small, hollow, useless click. Close.
 gust | effect | 3 | -8 | Real recording style: a strong rush of wind blows through a metal air duct for one second, WHOOSH, and then a loose metal shutter bangs shut once.
@@ -39,15 +39,15 @@ engrave | effect | 2.2 | -12 | Real recording style: a sharp steel scriber scrat
 soil | effect | 1.6 | -14 | Dry earth scooped up with a metal cup. Close.
 pour | effect | 2 | -13 | Real recording style: a cup of dry garden soil is tipped into a big metal bowl in one go: a short soft rush of crumbs landing, with a dull metallic thud underneath. Close.
 uncurl | effect | 3.5 | -12 | A large, soft, leathery creature slowly unwraps itself from a metal pipe and drifts into the air, letting out one low, relieved, humming breath. Gentle, not a monster.
-alarm | effect | 2.5 | -9 | An old, weak electronic warning buzzer: three identical short, flat, low buzzes with pauses between them, thin and tired, from a small dusty speaker in a metal room. Not a car horn, not brass, no melody.
+alarm | effect | 2.5 | -9 | Built by the script: three flat buzzes, the last one dying.
 sign | effect | 1.8 | -13 | A pen writing a short signature on thick old paper. Close and quiet.
-page | effect | 1.2 | -14 | Real recording style: one large thick paper page of an old book is lifted and turned over: a soft dry papery sweep lasting almost a second, then it settles. Close. No footstep, no thud.
+page | effect | 1.2 | -14 | Built by the script: the paper sound, slower and duller.
 tape | effect | 2 | -13 | A long strip of strong sealing tape pulled off its roll, torn, and pressed flat with a palm.
 seal | effect | 1.5 | -13 | A thin hiss of escaping air chokes off and stops as it is covered.
 relay | impact | 1 | -14 | Real recording style: one large old electrical contactor in a steel cabinet switches: a single deep, heavy CLUNK with weight, followed by a very faint buzz that dies away at once.
 core_out | effect | 3 | -9 | A glass cylinder is unlocked and lifted from an old machine: a soft pneumatic release, a slide of glass on metal, and the machine's hum winding down to nothing.
 core_in | effect | 2.6 | -9 | A glass cylinder is pushed back into an old machine: a slide of glass on metal, a firm click, and a low hum winding up again.
-stop | made here | 7 | 0 | The engine drone itself, running down: tools/make_sounds.py slows it until it dies.
+stop | effect | 7 | 0 | The engine drone itself, running down: tools/make_sounds.py slows it until it dies.
 name | effect | 1.6 | -20 | One low, dull, worn announcement tone from a broken old loudspeaker in an empty hall: a single muffled, slightly flat note, like a tired dinner gong far away, with faint crackle. Lonely and cold, not bright, not playful, not magical.
 paper | effect | 1 | -16 | A stiff sheet of old paper touched and unfolded once. Close.
 cube | effect | 3 | -17 | A cold, quiet, glassy tone, like a wet finger running round the rim of a crystal glass, slowly appearing out of silence and staying steady. Thin, pure, lonely and beautiful. No swoop, no slide, no beep, not playful.

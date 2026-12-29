@@ -125,6 +125,77 @@ def finish(name, s):
     return f"{name:12} {s['kind']:6} {len(data) / RATE:5.1f} s  peak {db(np.abs(data).max()):6.1f} dB  average {db(np.sqrt((data ** 2).mean())):6.1f} dB" + (f"  step at the join {jump:.4f}" if s["kind"] == "loop" else "")
 
 
+def wave_file(path, data):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def filtered(data, low, high):
+    """Only what lies between two pitches, with soft edges."""
+    f = np.fft.rfftfreq(len(data), 1 / RATE)
+    keep = 1 / (1 + (f / high) ** 6) * (1 - 1 / (1 + (f / low) ** 6))
+    return np.fft.irfft(np.fft.rfft(data) * keep, len(data))
+
+
+def slower(data, speed):
+    at = np.arange(0, len(data) - 1, speed)
+    low = at.astype(int)
+    return data[low] * (1 - at % 1) + data[np.minimum(low + 1, len(data) - 1)] * (at % 1)
+
+
+def pump_hum():
+    """A big motor running evenly: a few steady tones, a little air, and one soft turn every three seconds."""
+    t, rnd = np.arange(12 * RATE) / RATE, np.random.default_rng(1)
+    hum = sum(a * np.sin(2 * np.pi * 60 * k * t + k) for k, a in ((1, 1), (2, 0.7), (3, 0.3), (4, 0.22), (6, 0.08)))
+    air = filtered(rnd.normal(size=len(t)), 150, 700)
+    return hum * (1 + 0.16 * np.sin(2 * np.pi * t / 3)) * 0.2 + air / np.abs(air).max() * 0.12 * (1 + 0.5 * np.sin(2 * np.pi * t / 3 + 1))
+
+
+def lodger_hum():
+    """Three soft voices of one warm chord, breathing at their own pace, with a purr running through them."""
+    t = np.arange(24 * RATE) / RATE
+    out = np.zeros(len(t))
+    for pitch, loud, breaths, start in ((110, 1, 5, 0), (165, 0.55, 4, 2), (220, 0.35, 6, 4), (277.25, 0.16, 3, 1)):
+        phase = 2 * np.pi * pitch * t + 1.2 * np.sin(2 * np.pi * 0.25 * t * (1 + start % 3))      # a slow waver
+        voice = np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+        out += loud * voice * (0.6 + 0.4 * np.sin(2 * np.pi * breaths * t / 24 + start))
+    return 0.15 * out * (1 + 0.22 * np.sin(2 * np.pi * 23 * t))
+
+
+def alarm():
+    """Three flat buzzes from a small worn-out speaker. The last one runs out of strength."""
+    out, rnd = np.zeros(int(2.3 * RATE)), np.random.default_rng(2)
+    for i, (at, long) in enumerate(((0, 0.38), (0.68, 0.38), (1.36, 0.3))):
+        t = np.arange(int(long * RATE)) / RATE
+        phase = 2 * np.pi * (311 * t - (40 * t ** 2 if i == 2 else 0))
+        buzz = np.sign(np.sin(phase)) + 0.6 * np.sign(np.sin(phase * 1.013))
+        edge = np.minimum(1, np.minimum(t, long - t) / 0.012)
+        out[int(at * RATE):][:len(t)] += buzz * edge * (1 if i < 2 else np.linspace(0.9, 0.25, len(t)))
+    out = filtered(out, 350, 1900)
+    room = rnd.normal(size=int(0.35 * RATE)) * np.exp(-np.arange(int(0.35 * RATE)) / RATE * 14)
+    return 0.3 * (out + 0.035 * np.convolve(out, room)[:len(out)])
+
+
+def tear():
+    """The squeal and slam of the hatch, slowed until a hinge sounds like a hull."""
+    data, rate = read(RAW / "hatch.wav")
+    data = resample(data, rate).mean(axis=1)
+    return filtered(slower(data[int(0.45 * RATE):], 0.36), 45, 1500)
+
+
+def page():
+    """The unfolding of the paper, slower and duller: something larger and thicker."""
+    data, rate = read(RAW / "paper.wav")
+    data = slower(resample(data, rate).mean(axis=1), 0.68)
+    return filtered(data, 120, 3500) * np.minimum(1, np.linspace(5, 0, len(data)))
+
+
+HERE = {"pump_hum": pump_hum, "lodger_hum": lodger_hum, "alarm": alarm, "tear": tear, "page": page}
+
+
 def run_down(seconds):
     """The drone the player has been hearing, slower and slower until the engines stand still."""
     drone = read(OUT / "drone.wav")[0][:, 0]
@@ -135,11 +206,7 @@ def run_down(seconds):
     data = drone[low] * (1 - at % 1) + drone[low + 1] * (at % 1)
     data *= np.minimum(1, (1 - t) * 1.9) ** 1.2
     data[:64] *= np.linspace(0, 1, 64)
-    with wave.open(str(OUT / "stop.wav"), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+    wave_file(OUT / "stop.wav", data)
     half = [db(np.sqrt((p ** 2).mean())) for p in np.array_split(data, 7)]
     return "stop         made here, dB each second: " + " ".join(f"{v:.0f}" for v in half)
 
@@ -147,13 +214,16 @@ def run_down(seconds):
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     listed = sounds()
-    ask = [n for n in listed if listed[n]["kind"] != "made here"]
-    want = [] if "--finish" in sys.argv else [n for n in ask if not (RAW / f"{n}.wav").exists()] if "--all" in sys.argv else sys.argv[1:]
+    ask = [n for n in listed if n != "stop"]
+    for n, build in HERE.items():
+        data = build()
+        wave_file(RAW / f"{n}.wav", data * 0.9 / np.abs(data).max())
+    want = [] if "--finish" in sys.argv else [n for n in ask if not (RAW / f"{n}.wav").exists()] if "--all" in sys.argv else [n for n in sys.argv[1:] if n not in HERE and n != "stop"]
     groups = [want[i:i + PER_RUN] for i in range(0, len(want), PER_RUN)]
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for news in pool.map(lambda g: make(g, listed), groups):
             print("\n".join(news), flush=True)
-    for n in ask if "--finish" in sys.argv or "--all" in sys.argv else want:
+    for n in ask if "--finish" in sys.argv or "--all" in sys.argv else want + list(HERE):
         if (RAW / f"{n}.wav").exists():
             print(finish(n, listed[n]))
     if "drone" in (ask if "--finish" in sys.argv or "--all" in sys.argv else want):
