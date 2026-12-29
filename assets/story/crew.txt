@@ -1,0 +1,198 @@
+# The Crew Hall, once a troop carrier.
+
+room crew "Crew Hall"
+  picture crew-hall
+  floor 12 118 308 152
+  start 40 124 right
+  start 280 124 left from chamber
+
+piece vapour 222 26 if !taped
+piece tape_cross 206 50 if taped
+piece hatch_open 270 51 if engineer
+piece told 243 85 if told
+piece lodger_hover 136 2 if calm
+
+spot friend "orange creature"
+  area 136 2 160 30
+  stand 150 122 back
+spot bunk_left "carved bunk"
+  area 66 41 95 66
+  stand 82 120 back
+spot bunk_right "carved bunk"
+  area 95 41 125 66
+  stand 108 120 back
+spot low_bunk "low carving"
+  area 66 101 97 113
+  stand 82 122 back
+spot boot "boot"
+  area 97 110 112 119
+  stand 118 124 left
+spot bunks "dark bunks"
+  area 60 9 131 116
+  stand 96 120 back
+spot book "crew book"
+  area 144 71 192 116
+  stand 168 121 back
+spot tell_til "unfinished carving"
+  area 240 76 258 93
+  stand 249 120 back
+spot crew_window "cracked window" if !taped
+  area 200 42 240 85
+  stand 220 120 back
+spot taped_window "taped window" if taped
+  area 200 42 240 85
+  stand 220 120 back
+spot grille "speaker"
+  area 232 24 256 44
+  stand 244 120 back
+spot near_hatch "near hatch"
+  area 8 44 58 116
+  stand 36 120 back
+spot far_hatch "far hatch"
+  area 264 44 312 116
+  stand 288 120 back
+spot book_lamp "lamp"
+  area 156 20 181 44
+  stand 168 124 back
+
+after crew 20 if !core !done
+  tremor 2.6
+
+look bunk_left
+  open bunk_snores
+carving bunk_snores
+  neat: Osk snores. I have kept a record. Bettany.
+  scratched: She keeps a RECORD.
+  neat: Osk did not snore last night. I went to check.
+  scratched: I was awake. Wondering why you'd stopped writing.
+look bunk_right
+  open bunk_signing
+carving bunk_signing
+  neat: I cooked one supper, and the book wrote Cook. I had not been anything for some time. Bettany.
+  scratched: Six weeks of dishes BEFORE I signed. Book still says Visitor. Sign first, or you were never here. Osk.
+look low_bunk
+  open pim_ship
+carving pim_ship
+  child: It did the whole ship once. Everyone was cross but it was HAPPY. Pim
+look boot
+  teo: One boot. They left in a hurry, then.
+look bunks
+  teo: Blankets on the floor. And one bed made, corners and all.
+
+look book if done
+  open book_ashore
+look book if engineer
+  open book_engineer
+look book if signed
+  open book_visitor
+look book if !~lost
+  set ~lost
+  open book_lost
+  teo: Two hundred and twelve names. Every one says Lost.
+look book
+  open book_lost
+use book if !signed
+  set signed
+  pose back
+  wait 0.8
+  now
+  open book_visitor
+  teo: Visitor. I fixed your bloody pump.
+with pen on book
+  teo: It's paper. There's a pen on a string for that.
+carving book_lost book
+  ink: Pim. Aged seven. Lost.
+  ink: Osk. Dishes. Lost.
+  ink: Bettany. Cook. Lost.
+  ink: Two hundred and nine more, in two hundred and nine hands. Lost. Lost. Lost.
+carving book_visitor book
+  ink: Bettany. Cook. Lost.
+  ink: Two hundred and nine more. Lost. Lost. Lost.
+  ink: Teo Marsh. Visitor. Aboard.
+carving book_engineer book
+  ink: Bettany. Cook. Lost.
+  ink: Two hundred and nine more. Lost. Lost. Lost.
+  ink: Teo Marsh. Engineer. Aboard.
+carving book_ashore book
+  ink: Pim. Aged seven. Ashore.
+  ink: Osk. Dishes. Ashore.
+  ink: Bettany. Cook. Ashore.
+  ink: Two hundred and nine more. Ashore. Ashore. Ashore.
+  ink: Teo Marsh. Engineer. Aboard.
+
+look crew_window
+  teo: Cracked right across. That hiss is the air going out.
+use crew_window
+  teo: My hand won't seal it. It needs tape.
+with tape on crew_window if signed
+  set taped engineer
+  pose back
+  wait 0.8
+  now
+  wait 0.8
+  open book_engineer
+  teo: Behind me, the hatch unlocked itself.
+with tape on crew_window
+  set taped
+  pose back
+  wait 0.8
+  now
+  teo: That'll hold.
+look taped_window
+  teo: It's holding.
+use taped_window if signed !engineer
+  set engineer
+  pose back
+  wait 1
+  teo: Same tape. Same hole. Now it counts.
+  now
+  open book_engineer
+with tape on taped_window if signed !engineer
+  set engineer
+  pose back
+  wait 1
+  teo: Same tape. Same hole. Now it counts.
+  now
+  open book_engineer
+use taped_window
+  teo: It's holding.
+
+look tell_til if told
+  open tell_told
+look tell_til
+  set ~til
+  open tell_til
+carving tell_til
+  scratched: TELL TIL
+carving tell_told
+  scratched: TELL TIL
+  own: TOLD.
+with pen on tell_til if told
+  teo: It's finished.
+with pen on tell_til if done pen_on
+  set told
+  pose back
+  wait 1.2
+  now
+  open tell_told
+with pen on tell_til if note_read
+  teo: There's no room here for all of it.
+with pen on tell_til if pen_on
+  teo: Tell it what?
+
+look near_hatch
+  teo: Back to the garden.
+use near_hatch
+  go garden
+look far_hatch if engineer
+  teo: Unlocked.
+look far_hatch
+  teo: A carved plate. CREW ONLY.
+use far_hatch if engineer
+  go chamber
+use far_hatch if signed
+  teo: The book says Visitor. So the hatch says no.
+use far_hatch
+  teo: It won't open. Crew only.
+look book_lamp
+  teo: The only good light in here is on the book.

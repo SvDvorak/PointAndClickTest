@@ -2,11 +2,17 @@ using System.Globalization;
 
 namespace Hulls.Story;
 
-/// <summary>Facts that must be true, or with "!" in front, must not be.</summary>
+/// <summary>
+/// Facts that must be true, or with "!" in front, must not be. "@garden" means Teo is in the garden.
+/// Facts starting with "~" only remember what has been said and never decide a puzzle.
+/// Facts starting with "#" belong to the picture, such as which lamp is lit.
+/// </summary>
 public sealed record Condition(IReadOnlyList<string> Needs)
 {
     public static readonly Condition Always = new([]);
     public bool Holds(IReadOnlySet<string> facts) => Needs.All(n => n[0] == '!' ? !facts.Contains(n[1..]) : facts.Contains(n));
+    public bool Minor => Needs.Any(n => n.TrimStart('!')[0] == '~');
+    public Condition WithoutMinor => Minor ? new([.. Needs.Where(n => n.TrimStart('!')[0] != '~')]) : this;
 }
 
 /// <summary>One step of a scene: what to do, and the rest of the line.</summary>
@@ -34,7 +40,7 @@ public sealed class Room
     public required string Id, Name;
     public string Picture = "";
     public (int Left, int Top, int Right, int Bottom) Floor;
-    public (int X, int Y, string Facing) Start;
+    public readonly List<(int X, int Y, string Facing, string From)> Starts = [];
     public readonly List<Spot> Spots = [];
     public readonly List<Piece> Pieces = [];
 }
@@ -46,7 +52,7 @@ public sealed class Item
 }
 
 /// <summary>
-/// What happens when the player does something. Verb is "use", "look", "enter", "after" or "with".
+/// What happens when the player does something. Verb is "use", "look", "with", "enter", "after", "every" or "topic".
 /// The facts change first; the steps only show it.
 /// </summary>
 public sealed class Rule
@@ -54,31 +60,40 @@ public sealed class Rule
     public required string Verb, Target, File;
     public required int Line;
     public required Condition When;
-    public string Item = "";
+    public string Item = "", Label = "";
     public double Delay;
     public readonly List<string> Set = [], Clear = [];
     public string? Go;
     public readonly List<Step> Steps = [];
 }
 
-/// <summary>Carved writing: who cut each line, and what it says.</summary>
-public sealed record Carving(string Id, List<(string Hand, string Text)> Lines);
+/// <summary>A close-up of writing: what it is on, whose hand each line is in, and what it says.</summary>
+public sealed record Carving(string Id, string On, List<(string Hand, string Text)> Lines);
 
 /// <summary>Everything read from the story files.</summary>
 public sealed class Book
 {
-    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "murmur"];
+    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "tremor", "swap", "murmur", "arrive", "talk", "leave", "end", "view", "dark", "light", "stand", "pages", "do"];
     static readonly HashSet<string> Speakers = ["teo", "tiller", "grille", "note"];
 
     public readonly Dictionary<string, Room> Rooms = [];
     public readonly Dictionary<string, Item> Items = [];
     public readonly Dictionary<string, Carving> Carvings = [];
     public readonly List<Rule> Rules = [];
+    readonly Dictionary<string, Rule> _scenes = [];     // steps shared by several rules through "do NAME"
 
     public static Book Load(string folder)
     {
         var book = new Book();
         foreach (var file in Directory.GetFiles(folder, "*.txt").Order(StringComparer.Ordinal)) book.Read(file);
+        foreach (var rule in book.Rules)
+            for (var i = 0; i < rule.Steps.Count; i++)
+                if (rule.Steps[i] is { Do: "do" } step)
+                {
+                    if (!book._scenes.TryGetValue(step.Text, out var scene)) throw new FormatException($"{rule.File} line {rule.Line}: there is no scene called {step.Text}");
+                    rule.Steps.RemoveAt(i);
+                    rule.Steps.InsertRange(i--, scene.Steps);
+                }
         return book;
     }
 
@@ -128,13 +143,19 @@ public sealed class Book
                 Items.Add(w[1], item);
                 return item;
             case "carving":
-                var carving = new Carving(w[1], []);
+                var carving = new Carving(w[1], w.Length > 2 ? w[2] : "metal", []);
                 Carvings.Add(w[1], carving);
                 return carving;
             case "use" or "look" or "enter":
                 return Add(new Rule { Verb = w[0], Target = w[1], When = when, File = file, Line = number });
-            case "after":
-                return Add(new Rule { Verb = "after", Target = w[1], Delay = double.Parse(w[2], CultureInfo.InvariantCulture), When = when, File = file, Line = number });
+            case "scene":
+                var scene = new Rule { Verb = "scene", Target = w[1], When = when, File = file, Line = number };
+                _scenes.Add(w[1], scene);
+                return scene;
+            case "topic":
+                return Add(new Rule { Verb = "topic", Target = w[1], Item = w[2], Label = name, When = when, File = file, Line = number });
+            case "after" or "every":
+                return Add(new Rule { Verb = w[0], Target = w[1], Delay = double.Parse(w[2], CultureInfo.InvariantCulture), When = when, File = file, Line = number });
             case "with" when w[2] == "on":
                 return Add(new Rule { Verb = "with", Item = w[1], Target = w[3], When = when, File = file, Line = number });
             default:
@@ -157,7 +178,7 @@ public sealed class Book
         {
             case Room r when w[0] == "picture": r.Picture = w[1]; break;
             case Room r when w[0] == "floor": r.Floor = (N(1), N(2), N(3), N(4)); break;
-            case Room r when w[0] == "start": r.Start = (N(1), N(2), w[3]); break;
+            case Room r when w[0] == "start": r.Starts.Add((N(1), N(2), w[3], w.Length > 5 ? w[5] : "")); break;
             case Spot s when w[0] == "area": (s.Left, s.Top, s.Right, s.Bottom) = (N(1), N(2), N(3), N(4)); break;
             case Spot s when w[0] == "stand": (s.StandX, s.StandY, s.Facing) = (N(1), N(2), w[3]); break;
             case Item i when w[0] == "icon": i.Icons.Add((w[1], when)); break;
@@ -181,8 +202,9 @@ public sealed class Book
     static (string, Condition) SplitCondition(string line)
     {
         // Only headings, icons and pieces have conditions; a spoken line may contain the word "if".
-        var at = line.IndexOf(" if ", StringComparison.Ordinal);
-        if (at < 0 || line.IndexOf(": ", StringComparison.Ordinal) is > 0 and var c && c < at) return (line, Condition.Always);
+        // In a heading, anything in quotes is a name.
+        var at = line.IndexOf(" if ", line.StartsWith("topic ") ? line.LastIndexOf('"') : 0, StringComparison.Ordinal);
+        if (at < 0 || !line.StartsWith("topic ") && line.IndexOf(": ", StringComparison.Ordinal) is > 0 and var c && c < at) return (line, Condition.Always);
         return (line[..at], new Condition(line[(at + 4)..].Split(' ', StringSplitOptions.RemoveEmptyEntries)));
     }
 }

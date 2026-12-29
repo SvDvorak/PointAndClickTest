@@ -346,7 +346,7 @@ Both are licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 3. "Please take care of these, our youngest generation." (Garden, on the bare tray, where nothing grew. From Recovered Materials.)
 4. "That pun doesn't really work outside of one language." (Workshop. The instrument has its name carved on it, then "Go on. Say it out loud.", then this line. Teo: "Works in mine." From SCP-2117.)
 
-All other text is new. It will be checked against the source again when the full script is written.
+All other text is new. The full script was compared with the source on 29 December 2026: these four lines are the only ones that share five or more words in a row with it.
 
 ## 12. Technical design
 
@@ -374,13 +374,16 @@ The technical reviewer's own tests added window resizing with clean black border
 - **Rules kept apart from drawing.** Each interaction is one entry in a data file: room, item, target, what must be true, what becomes true, and which scene plays. A small rules library with no link to the engine applies them.
 - **Scenes:** one small player runs every scripted sequence as a list of steps: walk, say, wait, animate, sound, fade, close-up. The rule change is saved first and the scene plays after it, so quitting halfway loses nothing.
 - **Rooms:** hotspots are shapes in the data file, each with a place for Teo to stand and a direction to face. Every floor is one simple shape, so she walks in straight lines.
-- **Saving:** a numbered JSON format in the user's app data folder, written to a new file and then swapped in. Settings are stored separately. There are ready-made saves for the start of each puzzle, for testing.
+- **Saving:** a numbered JSON format in the user's app data folder, written to a new file and then swapped in. Settings are stored separately.
 - **Errors:** written to a log file, with a plain message on screen. The game never waits for a sound to finish.
 
 ### Automatic checks
-- `tools/check_flow.py` models every action in section 6 that changes the situation. It explores all of them in every order and confirms that both endings can always be reached and that no key step can be skipped. Actions that only give a reply are left out.
-- The finished game does the same on its real data with a `--check` command, and then replaces the Python version. It also confirms that every item has a reply for every hotspot, every file exists, all text fits, and every situation survives saving and loading.
-- A second script plays the walkthrough in section 8, for both finale orders and both endings.
+`SeventyThreeHulls.exe --headless FOLDER` runs all of them without opening a window, in a few seconds, and leaves a report and pictures in the folder.
+- **Every order of actions.** It explores all 250 situations the story files allow and confirms that both endings can always be reached, that no key step can be skipped, that every item has a reply for every hotspot, and that every situation survives saving and loading.
+- **The walkthrough in section 8,** played by clicking on the real game, for both finale orders and both endings.
+- **Random clicking** for a minute from each of those situations, twice.
+- **Text and files.** All text fits, every letter can be drawn, and every picture exists.
+- **Window, pixels and sound,** as far as they can be tested without a window.
 
 ## 13. What needs to be made
 
@@ -400,7 +403,7 @@ The technical reviewer's own tests added window resizing with clean black border
 
 Each step ends with something that runs and can be checked.
 
-**Status, 29 December 2026:** steps 1 and 2 are built and pass their automatic checks, which run without opening a window (`SeventyThreeHulls.exe --headless FOLDER`). Your checks are still to do. `play.cmd` starts the game, and `play.cmd check` opens the window, mouse and sound test.
+**Status, 29 December 2026:** steps 1 to 3 are built and pass their automatic checks, and most of step 4 (words, hints, scenes, menus) is in as well. Your checks for all of them are still to do. `play.cmd` starts the game, and `play.cmd check` opens the window, mouse and sound test. The rooms use the approved concept pictures instead of grey boxes. The view of the station from outside is a placeholder, and there is no sound yet apart from the test clip.
 
 1. **Safe base.** Engine in the project, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
 2. **The riskiest part: the Landing Hall alone.** Teo walks, picks something up, speaks, and opens one carving. *You check:* that you like how she moves and can read the text. If not, the art method changes here.

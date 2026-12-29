@@ -1,0 +1,69 @@
+# Every speaker gives hints for whatever is next. It sounds like an announcement until Teo has met Tiller.
+
+look grille if met
+  teo: Tiller's voice comes out of these. It was Tiller all along.
+look grille
+  teo: A speaker. It's still warm.
+use grille if !first_burn
+  teo: A speaker. It's still warm.
+
+use grille if !levers_carved !~h11
+  set ~h11
+  grille: Corridor power is off. The switches are not marked.
+use grille if !levers_carved !~h12
+  set ~h12
+  grille: Labels must be cut so that every system can read them.
+use grille if !levers_carved
+  grille: Please engrave the switch labels. Tools are in the workshop. Cells are in the cleaning carts.
+use grille if !corridors
+  grille: The switches are marked. Corridor power is off.
+
+use grille if !calm !~h21
+  set ~h21
+  grille: Pump fault. The load is uneven.
+use grille if !calm !~h22
+  set ~h22
+  grille: One pan is empty.
+use grille if !calm
+  grille: Please fill the third pan. There is soil in the tray.
+
+use grille if !engineer !~h31
+  set ~h31
+  grille: Forward hatch. Crew only.
+use grille if !engineer !~h32
+  set ~h32
+  grille: Crew are recorded for work done after signing.
+use grille if !engineer
+  grille: Please sign the book. Then please repair the window.
+use grille if !met
+  grille: The forward hatch is unlocked. Please come in.
+
+use grille if !bridge_open !~h41
+  set ~h41
+  tiller: The bridge is locked while I carry out an order. I am always carrying out an order.
+use grille if !bridge_open !~h42
+  set ~h42
+  tiller: I count the turns. If I could not count, there would be no turns.
+use grille if !bridge_open
+  tiller: Please copy the core labels. Then ask me for ARITHMETIC.
+
+use grille if !message !~h51
+  set ~h51
+  tiller: I feel two orders on that wall, and then nothing. Is there something there?
+use grille if !message !~h52
+  set ~h52
+  tiller: What is it made of?
+use grille if !message !~h53
+  set ~h53
+  tiller: Whatever it says, put it where I can feel it.
+use grille if !note_read
+  teo: Copy the note onto something metal. Then I'll know what it says.
+use grille if !message
+  teo: Cut it into the wall, between the orders. That's where it'll feel it.
+use grille if core !~h61
+  set ~h61
+  tiller: I can feel it. I cannot tell how much it is.
+use grille if core
+  tiller: I think I need my arithmetic for this.
+use grille
+  tiller: There is still bare metal on that wall.

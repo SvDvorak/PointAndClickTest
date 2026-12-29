@@ -1,0 +1,158 @@
+# The Garden, once a farm ship. The far door leads back here until the creature is calm.
+
+room garden "Garden"
+  picture garden
+  floor 12 118 308 152
+  start 40 124 right from landing
+  start 40 124 right from garden
+  start 280 124 left from crew
+  start 40 124 right
+
+piece pan_full 134 60 if calm
+piece lodger_wrapped 211 62 if !calm
+piece lodger_hover 232 26 if calm
+
+spot lodger "orange creature" if !calm
+  area 211 60 233 110
+  stand 206 122 right
+spot friend "orange creature" if calm
+  area 232 26 282 59
+  stand 250 122 back
+spot switch "red switch"
+  area 164 95 176 110
+  stand 170 120 back
+spot empty_pan "empty pan" if !calm
+  area 132 60 158 86
+  stand 145 120 back
+spot full_pan "third pan" if calm
+  area 132 60 158 86
+  stand 145 120 back
+spot soil_tray "bare tray"
+  area 98 91 135 116
+  stand 116 120 back
+spot racks "mushroom racks"
+  area 47 49 99 116
+  stand 72 120 back
+spot garden_carving "low carving"
+  area 239 86 270 106
+  stand 254 120 back
+spot grille "speaker"
+  area 104 61 121 78
+  stand 112 120 back
+spot near_door "near door"
+  area 2 59 44 116
+  stand 30 120 left
+spot far_door "far door"
+  area 274 59 319 116
+  stand 292 120 right
+spot pump "pump"
+  area 133 88 203 116
+  stand 170 120 back
+spot wheel "pump wheel"
+  area 133 20 206 88
+  stand 170 120 back
+spot garden_window "windows"
+  area 30 32 130 58
+  stand 80 120 back
+
+enter garden if !~garden
+  set ~garden
+  wait 1
+
+after garden 18 if !core !done
+  tremor 2.6
+
+look lodger
+  teo: It's wrapped round the pipe so tight it's shaking. Every time the pump bangs, it flinches.
+use lodger
+  teo: It pulled away. It's more scared than I am.
+with tape on lodger
+  teo: No.
+look switch
+  teo: On. A big red switch, so nobody misses it.
+use switch if calm
+  teo: Leave it. It's running sweet.
+use switch
+  pose back
+  wait 0.5
+  tremor 2
+  teo: Off sets off the air alarm. And the thing on the pipe hates that worse. Back on.
+look empty_pan
+  teo: Two pans of soil and one with nothing in it. Every time the empty one comes round: bang.
+use empty_pan
+  teo: It's out of balance. It wants the same weight as the others.
+look full_pan
+  teo: Three pans, all full. It hums.
+with cup on empty_pan if soil
+  set calm
+  clear soil
+  pose reach
+  wait 0.6
+  now
+  wait 0.6
+  teo: There. Listen to that.
+with cup on wheel if soil
+  set calm
+  clear soil
+  pose reach
+  wait 0.6
+  now
+  wait 0.6
+  teo: There. Listen to that.
+with cup on pump if soil
+  teo: Not in the works. In the pan.
+with cup on empty_pan
+  teo: The cup's empty.
+look soil_tray
+  open tray
+  teo: Nothing came up.
+carving tray
+  neat: Please take care of these, our youngest generation.
+use soil_tray
+  teo: It'd run through my fingers. I need something to carry it in.
+with cup on soil_tray if soil
+  teo: It's full.
+with cup on soil_tray if calm
+  teo: It has enough.
+with cup on soil_tray
+  set soil
+  pose crouch
+  wait 0.5
+  now
+  teo: Nothing left alive in this one.
+look racks
+  teo: Mushrooms. Some have rotted down and grown up through themselves.
+look garden_carving
+  open pim
+carving pim
+  child: When it's scared the hall goes round. It likes a steady hum.
+  child: Pim, 7
+look near_door
+  teo: Back to the landing hall.
+use near_door
+  go landing
+look far_door if calm
+  teo: The corridor goes somewhere now.
+look far_door
+  teo: A corridor. It bends, and I can't see the end.
+use far_door if calm
+  go crew
+use far_door if !~loop1
+  set ~loop1
+  go garden
+use far_door if !~loop2
+  set ~loop2
+  go garden
+  arrive
+  wait 0.8
+  teo: No.
+use far_door
+  go garden
+look pump
+  teo: It moves the air for the whole station. It's still going. It shouldn't be.
+look wheel if calm
+  teo: Turning like it means it.
+look wheel
+  teo: Three pans on a wheel. Two are heaped with soil. One's empty.
+look garden_window
+  teo: Black. Either it's dirt, or there's another hull pressed right up against it.

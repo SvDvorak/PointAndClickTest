@@ -2,6 +2,7 @@ using MoonWorks;
 using MoonWorks.Graphics;
 using MoonWorks.Input;
 using SDL3;
+using Hulls.Story;
 
 namespace Hulls;
 
@@ -24,6 +25,12 @@ interface IHost
 {
     Font Font { get; }
     Sounds Sounds { get; }
+    Settings Settings { get; }
+    bool Fullscreen { get; }
+    void ToggleFullscreen();
+    void Show(IScreen screen);
+    void Save(Situation now);
+    void Quit();
 }
 
 /// <summary>The window and the main loop.</summary>
@@ -35,6 +42,7 @@ sealed class App : Game, IHost
 
     public Font Font { get; } = new("font.txt");
     public Sounds Sounds { get; }
+    public Settings Settings { get; } = Settings.Read();
     public IScreen Screen;
     public Window Window => MainWindow;
     public bool Fullscreen => MainWindow.ScreenMode == ScreenMode.Fullscreen;
@@ -51,8 +59,13 @@ sealed class App : Game, IHost
         SDL.SDL_GetDisplayUsableBounds(SDL.SDL_GetPrimaryDisplay(), out var area);
         var scale = (uint)StartScale(area.w, area.h);
         MainWindow.SetSize(Canvas.Width * scale, Canvas.Height * scale);
+        Sounds.Volume(Settings.Volume / 100f);
+        if (Settings.Fullscreen) MainWindow.SetScreenMode(ScreenMode.Fullscreen);
         Screen = first(this);
     }
+
+    public void Show(IScreen screen) => Screen = screen;
+    public void Save(Situation now) => Saves.Write(now);
 
     /// <summary>The largest whole-number size that takes up at most four fifths of the screen height.</summary>
     public static int StartScale(int width, int height) => Math.Max(1, Math.Min(width / Canvas.Width, height * 4 / 5 / Canvas.Height));
@@ -62,7 +75,9 @@ sealed class App : Game, IHost
     {
         if (Environment.TickCount64 < _fullscreenReady) return;
         _fullscreenReady = Environment.TickCount64 + 500;
-        MainWindow.SetScreenMode(Fullscreen ? ScreenMode.Windowed : ScreenMode.Fullscreen);
+        Settings.Fullscreen = !Fullscreen;
+        Settings.Write();
+        MainWindow.SetScreenMode(Settings.Fullscreen ? ScreenMode.Fullscreen : ScreenMode.Windowed);
     }
 
     protected override void Step() { }

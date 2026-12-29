@@ -18,6 +18,13 @@ sealed class Headless : IHost
 
     public Font Font { get; } = new("font.txt");
     public Sounds Sounds { get; private set; } = new(null, null);
+    public Settings Settings { get; } = new();
+    public bool Fullscreen => false;
+    IScreen? _screen;
+    public void ToggleFullscreen() { }
+    public void Quit() { }
+    public void Show(IScreen screen) => _screen = screen;
+    public void Save(Situation now) { if (Situation.FromJson(now.ToJson()) == null) throw new InvalidDataException("This can't be saved."); }
 
     void Expect(bool ok, string what)
     {
@@ -30,7 +37,9 @@ sealed class Headless : IHost
         CheckLayout();
         CheckGraphicsCard();
         CheckSound();
-        PlayLandingHall();
+        CheckStory();
+        CheckSaves();
+        PlayEverything();
         Files.Log($"{_passed} passed, {_failed} failed");
         return _failed > 0 ? 1 : 0;
     }
@@ -79,57 +88,78 @@ sealed class Headless : IHost
         Expect(!Sounds.Play("no-such-sound"), "a missing sound is reported and survived");
     }
 
-    /// <summary>Clicks through the Landing Hall the way a player would, much faster than real time.</summary>
-    void PlayLandingHall()
+    void CheckStory()
+    {
+        var check = new Check(Book.Load(Files.Asset("story")));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var ok = check.Run();
+        foreach (var line in check.Report) Files.Log("     " + line);
+        foreach (var line in check.Problems) Files.Log("FAIL " + line);
+        Expect(ok, $"every order of actions can still finish the game ({check.Problems.Count} problems, {clock.Elapsed.TotalSeconds:0.0} s)");
+    }
+
+    void CheckSaves()
     {
         var book = Book.Load(Files.Asset("story"));
-        var game = new RoomScreen(this, book, "landing");
-        var idle = new Controls(-1, -1, false, false, false, false);
-        void Run(double seconds) { for (var i = 0; i < seconds * 60; i++) game.Update(idle); }
-        void Shot(string name) { game.Draw(_canvas); _canvas.Save(Path.Combine(Files.Home, name + ".bmp")); }
-        Controls On(string spot, bool look) => game.Room.Spots.First(s => s.Id == spot) is var s && look
-            ? new(s.Left + 2, s.Top + 2, false, true, false, false) : new(s.Left + 2, s.Top + 2, true, false, false, false);
-        bool Settle()       // clicks through speech until nothing is happening
-        {
-            for (var i = 0; i < 1200 && game.Busy; i++) game.Update(i % 20 == 19 && game.Waiting ? idle with { Click = true } : idle);
-            return !game.Busy;
-        }
+        var now = Rulebook.NewGame();
+        Saves.Write(now);
+        now.Facts.Add("battery");
+        Saves.Write(now);
+        Expect(Saves.Read(book)?.Facts.Contains("battery") == true, "a save can be read back");
+        File.WriteAllText(Path.Combine(Files.Home, "save.json"), "{ damaged");
+        Expect(Saves.Read(book) is { } spare && !spare.Facts.Contains("battery"), "a damaged save falls back to the previous one");
+        foreach (var f in new[] { "save.json", "save.previous.json" }) File.Delete(Path.Combine(Files.Home, f));
+        Expect(Saves.Read(book) == null, "no save means no Continue");
+    }
 
-        Run(2);
-        Expect(game.Saying == "Nobody aboard. Nothing running. Good.", "Teo speaks on arrival");
-        Shot("1-arrival");
-        Expect(Settle(), "the opening ends");
-        game.Update(On("battery_spot", false));
-        Run(0.6);
-        Shot("2-walking");
-        Expect(Settle() && game.Now.Facts.Contains("battery"), "walks to the cart and takes the battery");
-        game.Update(On("cup_spot", false));
-        Expect(Settle() && game.Now.Facts.Contains("cup"), "takes the cup");
-        Run(5);
-        Shot("3-murmur");
-        game.Update(On("lever_carving", true));
-        Run(0.1);
-        Shot("4-carving");
-        game.Update(idle with { Click = true });
-        Settle();
-        for (var i = 0; i < 60 * 40 && !game.Now.Facts.Contains("first_burn"); i++) game.Update(idle);
-        Run(0.9);
-        Shot("5-burn");
-        Expect(Settle() && game.Now.Facts.Contains("first_burn"), "the engines fire and the scene ends");
-        game.Update(new Controls(4 + 2 * 22 + 5, 165, true, false, false, false));
-        game.Update(On("doors", false) with { Click = false });
-        Shot("6-holding");
-        game.Update(On("doors", false));
-        Settle();
-        foreach (var spot in game.Room.Spots.Where(s => s.When.Holds(game.Now.Facts)).ToList())
+    void Try(string what, Action test)
+    {
+        try { test(); }
+        catch (Exception e) { Expect(false, $"{what}: {e.Message}\n{e.StackTrace}"); }
+    }
+
+    void PlayEverything()
+    {
+        void Shot(string name, IScreen screen) { screen.Draw(_canvas); _canvas.Save(Path.Combine(Files.Home, name + ".bmp")); }
+        PlayTest New() => new(this, () => _screen, Expect, Shot);
+        Try("text", New().Text);
+        foreach (var (coreFirst, ending) in new[] { (false, "COME BACK WITH ME."), (true, "GO AND FIND THEM."), (true, "COME BACK WITH ME."), (false, "GO AND FIND THEM.") })
+            Try($"walkthrough, core first: {coreFirst}, {ending}", () =>
+            {
+                Files.Log($"--- walkthrough, {(coreFirst ? "core back first" : "message first")}, {ending}");
+                var play = New();
+                play.Walkthrough(coreFirst, ending, pictures: !coreFirst && ending.StartsWith("COME"));
+                Files.Log($"     {play.Clicks} clicks, {play.Seconds / 60:0.0} minutes if every line were read in half a second");
+                if (!coreFirst && ending.StartsWith("COME")) File.WriteAllLines(Path.Combine(Files.Home, "script.txt"), play.Lines);
+            });
+        foreach (var seed in new[] { 1, 2 }) Try($"random clicking, seed {seed}", () => New().Monkey(seed, 60));
+        var book = Book.Load(Files.Asset("story"));
+        Try("menus", () =>
         {
-            game.Update(On(spot.Id, true));
-            Expect(game.Busy, $"looking at the {spot.Name} ({spot.Id}) says something");
-            game.Update(idle with { Click = true });
-            Settle();
-        }
-        var spoken = book.Rules.SelectMany(r => r.Steps).Where(s => s.Do is "say" or "murmur").SelectMany(s => s.Text).Distinct().Where(c => !Font.Has(c)).ToArray();
-        var carved = book.Carvings.Values.SelectMany(c => c.Lines).SelectMany(l => l.Text).Distinct().Where(c => !CarvingPage.CanCarve(c)).ToArray();
-        Expect(spoken.Length + carved.Length == 0, "every letter used in the story can be drawn " + string.Concat(spoken) + string.Concat(carved));
+            var title = new TitleScreen(this, book);
+            Shot("title", title);
+            Expect(title.List.Items.Count == 2, "without a save the title offers New game and Quit");
+            var (x, y) = title.List.Middle(0);
+            title.Update(new Controls(x, y, true, false, false, false));
+            var game = _screen as RoomScreen;
+            Expect(game != null, "New game starts the game");
+            for (var i = 0; i < 400 && game!.Busy; i++) game.Update(new Controls(1, 1, i % 30 == 0, false, false, false));
+            game!.Update(new Controls(1, 1, false, false, false, true));
+            Expect(_screen is PauseScreen, "Escape pauses");
+            Shot("pause", _screen!);
+            _screen!.Update(new Controls(1, 1, false, false, false, true));
+            Expect(_screen == game, "Escape again goes back to the same game");
+            var pages = new BookPages(Font);
+            var at = 0.0;
+            foreach (var time in new[] { 1, 6, 8, 13, 17 })
+            {
+                for (; at < time; at += 0.1) pages.Update(0.1);
+                pages.Draw(_canvas);
+                _canvas.Save(Path.Combine(Files.Home, $"book-{time:00}.bmp"));
+            }
+            var credits = new CreditsScreen(this, book);
+            for (var i = 0; i < 60 * 14; i++) credits.Update(new Controls(1, 1, false, false, false, false));
+            Shot("credits", credits);
+        });
     }
 }

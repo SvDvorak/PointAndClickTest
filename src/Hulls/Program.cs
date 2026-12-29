@@ -17,7 +17,7 @@ static class Program
             if (args.Contains("--headless")) { Environment.ExitCode = new Headless().Run(); return; }
             new App(app =>
                 args.Contains("check") ? new HardwareCheck(app) :
-                new RoomScreen(app, Book.Load(Files.Asset("story")), "landing")).Run();
+                new TitleScreen(app, Book.Load(Files.Asset("story")))).Run();
         }
         catch (Exception e)
         {

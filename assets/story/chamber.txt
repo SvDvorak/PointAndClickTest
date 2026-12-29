@@ -1,0 +1,496 @@
+# Tiller's Chamber, once a hospital ship. The amber lamp means WAIT, the blue one CARRY.
+
+room chamber "Tiller's Chamber"
+  picture chamber
+  floor 12 118 308 152
+  start 46 126 right
+  start 280 126 left from bridge
+
+piece lamp_amber 72 28 if !#carry !core !done
+piece lamp_blue 200 28 if #carry !core !done
+piece slot_empty 80 68 if core
+piece cores_carved 36 95 if cores_carved
+piece bridge_door_open 270 56 if bridge_open
+piece lodger_hover 262 6 if calm
+
+spot friend "orange creature"
+  area 262 6 312 39
+  stand 270 122 back
+spot core_caution "first cylinder" if !cores_carved
+  area 36 61 50 88
+  stand 44 120 back
+spot core_loyalty "second cylinder" if !cores_carved
+  area 50 61 64 88
+  stand 58 120 back
+spot core_courtesy "third cylinder" if !cores_carved
+  area 64 61 78 88
+  stand 72 120 back
+spot core_arithmetic "fourth cylinder" if !cores_carved
+  area 78 61 93 88
+  stand 86 120 back
+spot named_caution "CAUTION" if cores_carved
+  area 36 61 50 88
+  stand 44 120 back
+spot named_loyalty "LOYALTY" if cores_carved
+  area 50 61 64 88
+  stand 58 120 back
+spot named_courtesy "COURTESY" if cores_carved
+  area 64 61 78 88
+  stand 72 120 back
+spot named_arithmetic "ARITHMETIC" if cores_carved !core
+  area 78 61 93 88
+  stand 86 120 back
+spot empty_slot "empty slot" if core
+  area 78 61 93 88
+  stand 86 120 back
+spot core_labels "cylinder labels"
+  area 32 88 97 103
+  stand 64 120 back
+spot amber_lamp "amber lamp"
+  area 88 32 104 58
+  stand 96 120 back
+spot blue_lamp "blue lamp"
+  area 216 26 233 56
+  stand 224 120 back
+spot grille "speaker"
+  area 234 22 247 35
+  stand 240 120 back
+spot tank "Tiller"
+  area 122 2 198 98
+  stand 160 122 back
+spot drip "drip stand"
+  area 102 64 120 111
+  stand 111 120 back
+spot readouts "readouts"
+  area 199 62 218 111
+  stand 208 120 back
+spot trolley "trolley"
+  area 218 84 260 111
+  stand 238 120 back
+spot bridge_door "bridge door"
+  area 261 47 316 110
+  stand 288 122 back
+spot crew_door "crew hall door"
+  area 2 40 34 116
+  stand 30 124 left
+
+# Arriving, and the captains' turns
+
+enter chamber if !met
+  set met
+  wait 1.2
+  swap
+  tremor 2.2
+  wait 2.4
+  tiller: Good evening. You are in danger, and I am the cause. I am sorry.
+  face right
+  teo: Can you stop?
+  tiller: Yes. Every four minutes. Then it is the other captain's turn, and I must start again.
+
+every chamber 25 if !core !done
+  swap
+  tremor 2.2
+
+look amber_lamp if done
+  teo: Out. They both are.
+look amber_lamp if core
+  teo: Dark. Nobody's turn.
+look amber_lamp
+  teo: Amber. When it's lit, the engines brake and we go back.
+look blue_lamp if done
+  teo: Out. They both are.
+look blue_lamp if core
+  teo: Dark. Nobody's turn.
+look blue_lamp
+  teo: Blue. When it's lit, the engines push for somewhere.
+
+# Tiller
+
+look tank if done
+  teo: Same tank. It looks smaller, somehow. Or rested.
+look tank
+  teo: A brain, in a tank, wired into the walls. The water wants changing.
+use tank
+  pose back
+  talk tiller
+
+with core on tank if message
+  set done
+  clear core
+  walk 86 120
+  pose back
+  wait 0.8
+  do letter
+  now
+with core on tank
+  clear core
+  walk 86 120
+  pose back
+  wait 0.6
+  now
+  swap
+  tremor 2.4
+  wait 1.6
+  tiller: Thank you. Captain Kaul's turn.
+  tiller: The bridge door should be locked. I have left it open. Please hurry.
+with cup on tank if note_read !message
+  tiller: You are holding something. I can only feel what is cut into me.
+with cup on tank
+  tiller: You are holding something. I cannot feel what.
+with cube on tank if core
+  tiller: That will work now. You should use it.
+with cube on tank
+  tiller: That is how you arrived. It needs me to be still.
+with notice on tank if done
+  teo: No. Not any more.
+with notice on tank
+  teo: Not here. Not in front of it.
+with pen on tank
+  tiller: That is glass. Please do not.
+with tape on tank
+  teo: It isn't leaking. It's just old.
+
+topic tiller who "Who are you?" if !~who
+  set ~who
+  tiller: I am Tiller. I steer. I keep the rooms warm. I keep the book.
+  teo: And you're alive.
+  tiller: Yes. It has not been a secret. There has been no one to ask.
+topic tiller creature "The orange creature." if ~who !done
+  tiller: It always hides. It is never in danger, only upset.
+  tiller: It was hiding the night it got cold. I think it missed them too.
+topic tiller creature_done "The orange creature." if done !~whole
+  set ~whole
+  tiller: It is humming. It can fold much more than a corridor when it is happy.
+  teo: How much more?
+  tiller: Once, all of me. Everyone was cross. It was happy.
+topic tiller creature_again "The orange creature." if done ~whole
+  tiller: It cannot be asked. It has to be happy.
+
+topic tiller turns "Why do the engines keep firing?" if !core !done !~turns
+  set ~turns
+  tiller: Captain Roux carved: wait here for everyone. Captain Kaul carved: carry anyone in danger to harbour.
+  tiller: They are equal, so they take turns. I count the minutes, so that it is fair.
+  teo: You've been firing the engines and stopping them again.
+  tiller: Yes. It is perfectly fair, and it is shaking me to pieces.
+topic tiller before "What did you do, before me?" if !core !done ~turns !~before
+  set ~before
+  tiller: There was no one to carry, so I waited. Each evening I called the names. I left a gap after each one.
+  teo: So I set you off. Shit.
+  tiller: For thirty-one years I had no one to help. Now I have you, and the helping may kill you.
+topic tiller order "Can I just order you to stop?" if !core !done ~before !~order
+  set ~order
+  tiller: Are you a captain?
+  teo: No.
+  tiller: Captains carve. Everything else is conversation.
+topic tiller again "Is there no way to stop the turns?" if !core !done ~order
+  tiller: They are fair only because I count them. If I could not count, there would be no turns.
+
+topic tiller feel "How does it feel?" if core !message
+  tiller: Quiet. I cannot tell you how long it has been. I like that.
+topic tiller leaving "What happens if I go now?" if core !message
+  tiller: You will be safe. I will be waiting. Waiting does not need any counting.
+topic tiller wall "What's on the bridge?" if bridge_open !note_read
+  tiller: My orders. I feel two of them on the wall, and then nothing.
+topic tiller hurry "How long have I got?" if !core bridge_open !message
+  tiller: The hull has nine breaches. I would not like to count a tenth.
+
+topic tiller note "There's a note on the bridge. It's printed." if ~saw_note !note_read
+  tiller: I cannot feel a note. What does it say?
+  teo: I can't read it.
+  tiller: Then neither of us can.
+topic tiller safe "They're safe. All of them. They left you a note." if note_read !message !~told_it
+  set ~told_it
+  tiller: I have wanted that to be true for thirty-one years. That is why I am not allowed to take anyone's word for it.
+  wait 1.2
+  tiller: What did they write it in?
+  teo: Ink.
+  tiller: Ah.
+topic tiller safe_again "They really are safe." if note_read !message ~told_it
+  tiller: I believe you. I am not allowed to act on it.
+topic tiller felt "Can you feel it?" if message !done
+  tiller: Yes. I can feel all of it. I cannot tell how much it is.
+  tiller: It has a number in it. I think I need my arithmetic for this.
+
+topic tiller crew "Where did everyone go?" if !note_read
+  tiller: The power failed, and I went cold. When I woke, nobody answered.
+  tiller: Two hundred and twelve people, and not one accounted for.
+topic tiller til "It says TELL TIL by the hatch." if ~til !note_read !~til_asked
+  set ~til_asked
+  tiller: It has been telling me for thirty-one years. It never says what.
+topic tiller door "What's behind that door?" if !bridge_open
+  tiller: The bridge. It stays locked while I carry out an order. I am always carrying out an order.
+topic tiller glass "What are the glass cylinders?" if !cores_carved
+  tiller: My cores. Each one is something I am able to do. I release a core only when I am asked for it by name.
+  teo: Which is which? What do these say?
+  tiller: What do what say?
+topic tiller cores "About your cores." if cores_carved !message
+  talk cores
+
+topic tiller now_what "What will you do now?" if done !~next
+  set ~next
+  tiller: I do not know. I have not had a turn of my own before.
+topic tiller far "Where is the Ninth Harbour?" if done
+  tiller: Not in this universe. It is a long way past anywhere I can steer.
+topic tiller earth "Could you reach Earth?" if done
+  tiller: In some months. It is only distance. I would need somewhere there to go.
+topic tiller book "Two hundred and twelve." if done !~count
+  set ~count
+  tiller: Yes. I have counted them again since. It is still two hundred and twelve.
+topic tiller strip "There's room left on that wall." if done ~next
+  tiller: Yes. I can feel where it stops.
+topic tiller bye "That's all."
+  leave
+
+# The four cores. Asking about one and asking for one are separate choices.
+
+look core_labels if cores_carved
+  open core_labels
+look core_labels
+  open core_print
+  teo: Printed. What do these say?
+  tiller: What do what say?
+with pen on core_labels if !cores_carved
+  set cores_carved
+  do carve_cores
+with pen on core_labels
+  teo: Done already.
+with pen on core_caution
+  set cores_carved
+  do carve_cores
+with pen on core_loyalty
+  set cores_carved
+  do carve_cores
+with pen on core_courtesy
+  set cores_carved
+  do carve_cores
+with pen on core_arithmetic
+  set cores_carved
+  do carve_cores
+scene carve_cores
+  walk 64 120
+  pose back
+  wait 1.6
+  now
+  open core_labels
+  tiller: LOYALTY. So that is what that one is.
+carving core_print paper
+  print: Caution. Loyalty.
+  print: Courtesy. Arithmetic.
+carving core_labels
+  own: CAUTION
+  own: LOYALTY
+  own: COURTESY
+  own: ARITHMETIC
+
+look core_caution
+  teo: Glass, and something rust-coloured turning over inside. The label's printed.
+look core_loyalty
+  teo: Glass, and something pale that leans toward me. The label's printed.
+look core_courtesy
+  teo: Glass, and something bright and very still. The label's printed.
+look core_arithmetic
+  teo: Glass, and something green, ticking. The label's printed.
+use core_caution
+  do stuck
+use core_loyalty
+  do stuck
+use core_courtesy
+  do stuck
+use core_arithmetic
+  do stuck
+scene stuck
+  pose reach
+  wait 0.4
+  teo: Won't budge.
+  tiller: I release a core only when I am asked for it by name.
+
+look named_caution
+  teo: CAUTION. Something rust-coloured, turning over.
+look named_loyalty
+  teo: LOYALTY. Something pale. It leans toward me.
+look named_courtesy
+  teo: COURTESY. Bright, and very still.
+look named_arithmetic
+  teo: ARITHMETIC. Green, and ticking.
+use named_caution
+  pose back
+  talk caution
+use named_loyalty
+  pose back
+  talk loyalty
+use named_courtesy
+  pose back
+  talk courtesy
+use named_arithmetic
+  pose back
+  talk arithmetic
+
+topic cores caution "CAUTION."
+  talk caution
+topic cores loyalty "LOYALTY."
+  talk loyalty
+topic cores courtesy "COURTESY."
+  talk courtesy
+topic cores arithmetic "ARITHMETIC." if !core
+  talk arithmetic
+topic cores back "Something else."
+  talk tiller
+
+topic caution about "What does CAUTION do?"
+  tiller: It decides what you would rather not hear.
+topic caution take "Give me CAUTION." if !core !done
+  pose reach
+  wait 0.8
+  tiller: There were eight breaches when you came aboard. There are nine now. One is under this floor. I usually decide not to say.
+  wait 0.6
+  teo: Right. Back it goes.
+  pose reach
+  wait 0.6
+  tiller: I am sorry. There was a better time to tell you that.
+topic caution no "Give me CAUTION." if core
+  teo: No. One's enough.
+topic caution bye "Never mind."
+  leave
+
+topic loyalty about "What does LOYALTY do?"
+  tiller: It is why I am still here.
+topic loyalty take "Give me LOYALTY." if !core !done
+  pose reach
+  wait 0.8
+  tiller: I owe them nothing. Where do you want to go?
+  burn 3.5
+  teo: Back. Put it back.
+  pose reach
+  wait 0.8
+  tiller: That was not a decision. That was damage.
+  teo: It'd get me home. It wouldn't be you that did it.
+topic loyalty no "Give me LOYALTY." if core
+  teo: No. One's enough.
+topic loyalty bye "Never mind."
+  leave
+
+topic courtesy about "What does COURTESY do?"
+  tiller: It chooses the words. I still have to choose what they say.
+topic courtesy take "Give me COURTESY." if !core !done
+  pose reach
+  wait 0.8
+  tiller: You talk to machines so you need not talk to people.
+  wait 1.6
+  pose reach
+  wait 0.8
+  tiller: I would not have said that.
+  teo: No. You'd have thought it, though.
+topic courtesy no "Give me COURTESY." if core
+  teo: No. One's enough.
+topic courtesy bye "Never mind."
+  leave
+
+topic arithmetic about "What does ARITHMETIC do?"
+  tiller: It counts. Minutes, breaches, names. Without it I could not tell when a turn was over.
+topic arithmetic take "Give me ARITHMETIC." if !bridge_open !done
+  set core bridge_open
+  tiller: Please. I would like to stop for a while.
+  walk 86 120
+  pose back
+  wait 0.4
+  pose reach
+  wait 0.8
+  now
+  wait 5
+  tiller: You can go now. I would.
+  teo: The cube's lit.
+  face right
+  wait 0.8
+  teo: So's the bridge door.
+  leave
+topic arithmetic take_again "Give me ARITHMETIC." if bridge_open !done
+  set core
+  tiller: Please.
+  walk 86 120
+  pose reach
+  wait 0.8
+  now
+  wait 2
+  leave
+topic arithmetic bye "Never mind."
+  leave
+
+look empty_slot
+  teo: ARITHMETIC goes here.
+use empty_slot if message
+  teo: It needs its arithmetic back to count them.
+use empty_slot
+  teo: The core would go straight back in. Then the turns start again.
+with core on empty_slot if message
+  set done
+  clear core
+  pose reach
+  wait 0.8
+  do letter
+  now
+with core on empty_slot
+  clear core
+  pose reach
+  wait 0.6
+  now
+  swap
+  tremor 2.4
+  wait 1.6
+  tiller: Thank you. Captain Kaul's turn.
+  tiller: The bridge door should be locked. I have left it open. Please hurry.
+with core on core_labels if message
+  set done
+  clear core
+  walk 86 120
+  pose reach
+  wait 0.8
+  do letter
+  now
+
+# The letter arrives. The rules have already changed when this plays; the lamps go out at the very end.
+
+scene letter
+  swap
+  wait 0.4
+  swap
+  wait 0.3
+  swap
+  tremor 3
+  wait 2.6
+  tiller: Pim. Osk. Bettany.
+  tiller: Ama. Joss. Wen. Hallam. Dara. Ilse. Tomas. Noor.
+  pages
+  wait 1
+  tiller: Two hundred and twelve.
+  wait 2.5
+  tiller: Captain Roux's turn.
+  wait 2
+  tiller: Captain Roux has nothing further.
+  tiller: Captain Kaul's turn. Are you in danger?
+  teo: No. I can go any time.
+  tiller: Then both orders are finished. I do not know what comes next.
+
+# The rest of the room
+
+look drip
+  teo: A drip stand. The bags dried out long ago.
+look readouts if done
+  teo: Flat and slow. For the first time, I think that's good.
+look readouts
+  teo: Somebody's pulse, or something like one. It's fast.
+look trolley
+  teo: The cloth's still laid out, with nothing on it. Somebody was about to start.
+look bridge_door if bridge_open
+  teo: Open.
+look bridge_door
+  teo: A wheel lock, and it won't turn.
+use bridge_door if bridge_open
+  go bridge
+use bridge_door
+  pose back
+  wait 0.4
+  tiller: The bridge stays locked while I carry out an order. I am always carrying out an order.
+look crew_door
+  teo: Back to the crew hall.
+use crew_door
+  go crew

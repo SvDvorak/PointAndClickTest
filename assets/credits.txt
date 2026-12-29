@@ -1,0 +1,34 @@
+SEVENTY-THREE HULLS
+
+A game made for one machine.
+
+Story, words, code and small pictures
+Claude
+
+Room and character concepts, and sound
+OpenAI, through Codex
+
+Engine
+MoonWorks by Evan Hemsley and contributors
+
+The setting is adapted from the SCP Wiki
+
+"SCP-2117"
+by Von Pincier, rewritten by Anonymous
+scpwiki.com/scp-2117
+
+"Document 2117-Ω-2A Recovered Materials"
+by Anonymous
+scpwiki.com/2117-recovered-materials
+
+Both are licensed CC BY-SA 3.0
+creativecommons.org/licenses/by-sa/3.0
+
+Four carvings are quoted from them:
+
+"Come up with some original material."
+"There isn't an ejection system. WHO DESIGNED THIS?"
+"Please take care of these, our youngest generation."
+"That pun doesn't really work outside of one language."
+
+All 212 names in the book were made up.

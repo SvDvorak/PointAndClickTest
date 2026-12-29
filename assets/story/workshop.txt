@@ -1,0 +1,115 @@
+# The Workshop, once the cab of a mining tug.
+
+room workshop "Workshop"
+  picture workshop
+  floor 12 118 206 150
+  start 204 134 left
+
+piece pen 24 69 if !took_pen
+piece tape 82 65 if !took_tape
+piece lodger_hover 112 0 if calm
+
+spot pen_spot "pen-shaped tool" if !took_pen
+  area 24 68 64 80
+  stand 45 120 back
+spot tape_spot "roll of tape" if !took_tape
+  area 82 65 108 82
+  stand 95 120 back
+spot friend "orange creature" if calm
+  area 112 0 162 30
+  stand 137 122 back
+spot counter "instrument"
+  area 143 29 181 68
+  stand 160 120 back
+spot counter_carving "carving"
+  area 145 73 180 92
+  stand 160 120 back
+spot hatch_carving "carving"
+  area 282 49 310 67
+  stand 206 118 right
+spot tug_hatch "tug hatch"
+  area 221 27 272 104
+  stand 206 118 right
+spot grille "speaker"
+  area 85 26 108 49
+  stand 96 120 back
+spot floor_hatch "ladder down"
+  area 214 104 293 152
+  stand 206 132 right
+spot bench_boxes "boxes"
+  area 33 95 95 116
+  stand 64 120 back
+spot workbench "workbench"
+  area 5 74 117 116
+  stand 60 120 back
+spot work_lamp "caged lamp"
+  area 31 22 50 42
+  stand 40 120 back
+spot pipes "pipes"
+  area 180 8 220 32
+  stand 196 120 back
+
+after workshop 8 if !first_burn
+  set first_burn
+  burn 3.5
+  teo: That was an engine.
+  wait 0.6
+  teo: There's nobody aboard. So who's flying it?
+  teo: And the cube's gone dull. It wants the station still for a whole minute.
+after workshop 12 if first_burn !~tear !core !done
+  set ~tear
+  burn 3
+  teo: Something tore. Below me.
+after workshop 45 if first_burn ~tear !core !done
+  tremor 2.6
+
+look pen_spot
+  teo: An engraving pen, for marking metal. Left in the middle of a job.
+use pen_spot
+  set pen took_pen
+  pose reach
+  wait 0.4
+  now
+  wait 0.3
+  teo: Heavy. And dead. It takes a square cell, like the ones in cleaning carts.
+look tape_spot
+  teo: Sealing tape. For leaks.
+use tape_spot
+  set tape took_tape
+  pose reach
+  wait 0.4
+  now
+  wait 0.3
+  teo: I've trusted my life to worse.
+look counter
+  teo: A gauge for how real a room is. The needle says: mostly.
+look counter_carving
+  open kant
+  teo: Works in mine.
+  wait 2
+  tremor 1.4
+carving kant
+  neat: KANT COUNTER.
+  scratched: Go on. Say it out loud.
+  neat: That pun doesn't really work outside of one language.
+look hatch_carving
+  open ejection
+carving ejection
+  scratched: There isn't an ejection system. WHO DESIGNED THIS?
+  rough: We cut our way out. Three of us.
+look tug_hatch
+  teo: It's been cut open from the inside, then welded shut again.
+use tug_hatch
+  teo: Welded. Somebody didn't want this one opened twice.
+look floor_hatch
+  teo: Back down to the landing hall.
+use floor_hatch
+  go landing
+look bench_boxes
+  teo: Spare parts for a ship that isn't a ship any more.
+look workbench
+  teo: Everything's where a hand would leave it. Just the hand's gone.
+look work_lamp
+  teo: It dips every time the engines turn over.
+look pipes
+  teo: Cold. Whatever ran through these stopped a long time ago.

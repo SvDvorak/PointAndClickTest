@@ -1,38 +1,138 @@
 # Everything Teo can carry, in the order it is shown. She has an item while the fact with its name is true.
 
 item cube "return cube"
+  icon cube_lit if core
+  icon cube_lit if done
   icon cube
 item notice "scrap notice"
   icon notice
 item battery "battery"
   icon battery
 item cup "metal cup"
+  icon cup_note if note_read
+  icon cup_soil if soil
   icon cup
+item pen "engraving pen"
+  icon pen if pen_on
+  icon pen_dead
+item tape "tape"
+  icon tape
+item core "ARITHMETIC"
+  icon core
 
 look cube if !first_burn
   teo: My way home. One press.
+look cube if core
+  teo: It's lit. One press and I'm home.
+look cube if done
+  teo: Still lit. It can wait.
 look cube
   teo: It's gone dull. It wants the station still for a whole minute.
 use cube if !first_burn
   teo: Not until the notice is up.
+use cube if core
+  teo: In a minute.
+use cube if done
+  teo: In a minute.
 use cube
   teo: Nothing. Not while the floor keeps moving.
+
+look notice if done
+  teo: One sheet of paper. It nearly worked.
 look notice
   teo: The scrap notice. One sheet of paper, and this place is gone.
 look battery
   teo: A square cell. Still holds a charge.
+look cup if note_read
+  open cup_note
+look cup if soil
+  teo: Full of dead soil.
 look cup
   teo: A plain metal cup. Clean.
+look pen if pen_on
+  teo: An engraving pen. Whatever I trace, it cuts into metal.
+look pen
+  teo: Dead. It takes a square cell, like the ones in cleaning carts.
+look tape
+  teo: Sealing tape. Plenty left.
+look core
+  teo: A warm glass cylinder. ARITHMETIC. It weighs almost nothing.
+
+with battery on pen
+  set pen_on
+  clear battery
+  teo: There. It's cutting.
+with pen on battery
+  set pen_on
+  clear battery
+  teo: There. It's cutting.
+
+with pen on cup if !pen_on
+  teo: The pen's dead. It takes a square cell.
+with pen on cup if @bridge !note_read
+  set note_read
+  pose back
+  wait 1.2
+  now
+  open cup_note
+  wait 0.8
+with pen on cup if note_read
+  teo: It says all it needs to.
+with pen on cup
+  teo: I've got nothing to write on it.
+with cup on pen if @bridge pen_on !note_read
+  set note_read
+  pose back
+  wait 1.2
+  now
+  open cup_note
+  wait 0.8
+with pen on notice
+  teo: It doesn't need to be any more final.
+with pen on cube
+  teo: No. I need that to work.
+with tape on cube
+  teo: It isn't cracked. It's waiting.
 
 with cube on *
   teo: It only goes one place.
+with notice on * if message
+  teo: No. Not any more.
 with notice on *
   teo: That goes up on the bridge. Last thing I do here.
 with battery on *
   teo: Wrong shape for that.
 with cup on *
   teo: That doesn't need a cup.
+with pen on * if !pen_on
+  teo: The pen's dead. It takes a square cell, like the ones in cleaning carts.
+with pen on *
+  teo: There's nothing there to copy.
+with pen on *
+  teo: No reason to mark that.
+with tape on *
+  teo: It isn't leaking.
+with tape on *
+  teo: Tape won't fix that.
+with core on *
+  teo: It isn't mine to leave there.
 with * on *
   teo: No.
 with * on *
   teo: That won't help.
+
+carving cup_note
+  neat: Tiller. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you.
+  neat: Roux. Kaul.
+
+# The orange creature, once it is calm. It turns up in every room.
+look friend
+  teo: Flat as a leaf, with nine ribbons and no face. It's humming.
+use friend if @bridge
+  teo: It's warm. It leans.
+use friend
+  teo: It leans on my hand. It's warm.
+with tape on friend
+  teo: No.
+with cup on friend
+  teo: I don't think it drinks.

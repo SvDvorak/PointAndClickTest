@@ -1,10 +1,33 @@
+using System.Text.Json;
+
 namespace Hulls.Story;
 
 /// <summary>Where the player is and what is true. This is all that a save needs.</summary>
 public sealed class Situation
 {
+    public const int Version = 1;
     public string Room = "";
     public readonly SortedSet<string> Facts = new(StringComparer.Ordinal);
+
+    sealed record Saved(int Version, string Room, string[] Facts);
+
+    /// <summary>The facts plus which room Teo is in, for testing conditions.</summary>
+    public HashSet<string> View => [.. Facts, "@" + Room];
+
+    public string ToJson() => JsonSerializer.Serialize(new Saved(Version, Room, [.. Facts]));
+
+    /// <summary>Returns null if the text is damaged or from another version.</summary>
+    public static Situation? FromJson(string json)
+    {
+        try
+        {
+            if (JsonSerializer.Deserialize<Saved>(json) is not { Version: Version, Room: not null, Facts: not null } saved) return null;
+            var now = new Situation { Room = saved.Room };
+            now.Facts.UnionWith(saved.Facts);
+            return now;
+        }
+        catch (JsonException) { return null; }
+    }
 }
 
 /// <summary>Applies the rules. Knows nothing about pictures, sound or windows.</summary>
@@ -13,14 +36,27 @@ public sealed class Rulebook(Book book)
     readonly Dictionary<string, int> _turns = [];
     public Book Book => book;
 
+    public static Situation NewGame()
+    {
+        var now = new Situation { Room = "landing" };
+        now.Facts.UnionWith(["cube", "notice"]);
+        return now;
+    }
+
     /// <summary>The first rule that fits. Using something with no rule of its own looks at it instead.</summary>
     public Rule? Find(Situation now, string verb, string target, string item = "")
     {
-        var facts = now.Facts;
-        IEnumerable<Rule> Fits(string v, string t, string i) => book.Rules.Where(r => r.Verb == v && r.Target == t && r.Item == i && r.When.Holds(facts));
+        var view = now.View;
+        IEnumerable<Rule> Fits(string v, string t, string i) => book.Rules.Where(r => r.Verb == v && r.Target == t && r.Item == i && r.When.Holds(view));
         if (verb == "with")
             return Fits("with", target, item).FirstOrDefault() ?? NextInTurn(item, Fits("with", "*", item)) ?? NextInTurn("*", Fits("with", "*", "*"));
         return Fits(verb, target, "").FirstOrDefault() ?? (verb == "use" ? Fits("look", target, "").FirstOrDefault() : null);
+    }
+
+    public List<Rule> Topics(Situation now, string group)
+    {
+        var view = now.View;
+        return [.. book.Rules.Where(r => r.Verb == "topic" && r.Target == group && r.When.Holds(view))];
     }
 
     /// <summary>General replies take turns, so the same one isn't heard twice in a row.</summary>

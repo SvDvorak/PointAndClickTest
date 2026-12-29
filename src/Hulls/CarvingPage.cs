@@ -63,22 +63,31 @@ sealed class CarvingPage
         ["scratched"] = new(10, 7.5, 1.15, 0.22, 0.75, "c9824e"),
         ["rough"] = new(10, 8, 1.4, -0.1, 0.55, "b9bbbf"),
         ["child"] = new(13, 11, 1.7, 0.05, 1.3, "d8c896"),
+        ["own"] = new(9, 7.2, 1.2, 0.06, 0.4, "f4e8c4"),
+        ["ink"] = new(9, 7, 1.15, 0.12, 0.35, "35211b"),
+        ["print"] = new(10, 10, 2, 0, 0, "55352a"),
+        ["title"] = new(17, 17, 2.6, 0.05, 0.6, "b9bbbf"),
     };
 
     const int Left = 22, Wide = 276, Margin = 16;
     readonly List<(Hand Hand, string Text, int Y)> _lines = [];
     readonly int _top, _height;
+    readonly bool _paper, _book;
+
+    public int Height => _height;
 
     public CarvingPage(Carving carving)
     {
+        (_paper, _book) = (carving.On is "paper" or "book", carving.On == "book");
+        if (!_paper && carving.On != "metal") throw new InvalidDataException($"Nothing can be written on {carving.On}.");
         var y = Margin;
         foreach (var (hand, text) in carving.Lines)
         {
             var h = Hands.TryGetValue(hand, out var known) ? known : throw new InvalidDataException($"No hand called {hand}.");
             foreach (var line in Wrap(h, text)) { _lines.Add((h, line, y)); y += (int)h.Tall + 5; }
-            y += 7;
+            y += 5;
         }
-        _height = Math.Max(60, y - 12 + Margin);
+        _height = Math.Max(60, y - 10 + Margin);
         _top = (Canvas.RoomHeight - _height) / 2;
     }
 
@@ -87,6 +96,7 @@ sealed class CarvingPage
     static double Advance(Hand hand, char c)
     {
         if (c == ' ') return hand.Wide * 3.4;
+        if (hand == Hands["print"]) return 10;
         var widest = Letters[char.ToUpperInvariant(c)].Max(s => s.Max(p => p.X));
         return widest * hand.Wide * (char.IsLower(c) ? 0.85 : 1) + 3;
     }
@@ -108,10 +118,11 @@ sealed class CarvingPage
     public void Draw(Canvas canvas)
     {
         canvas.Dim(0.3);
-        uint ink = Canvas.Colour("08080d"), plate = Canvas.Colour("34353f"), edge = Canvas.Colour("4a4b55"), low = Canvas.Colour("22222c"), rust = Canvas.Colour("3e3733");
+        uint ink = Canvas.Colour("08080d"), plate = Canvas.Colour(_paper ? "d8c896" : "34353f"), edge = Canvas.Colour(_paper ? "f4e8c4" : "4a4b55"),
+            low = Canvas.Colour(_paper ? "a07050" : "22222c"), rust = Canvas.Colour("3e3733");
         canvas.Fill(Left - 1, _top - 1, Wide + 2, _height + 2, ink);
         canvas.Fill(Left, _top, Wide, _height, plate);
-        for (var i = 0; i < 46; i++)            // long faint wear marks and a little rust
+        for (var i = 0; i < (_paper ? 0 : 46); i++)            // long faint wear marks and a little rust
         {
             int x = Left + 3 + Noise(i, 1) % (Wide - 40), y = _top + 3 + Noise(i, 2) % (_height - 6);
             canvas.Fill(x, y, 6 + Noise(i, 3) % 30, 1, i % 4 == 0 ? rust : low);
@@ -120,28 +131,50 @@ sealed class CarvingPage
         canvas.Fill(Left, _top, 1, _height, edge);
         canvas.Fill(Left, _top + _height - 1, Wide, 1, low);
         canvas.Fill(Left + Wide - 1, _top, 1, _height, low);
-        foreach (var x in new[] { Left + 4, Left + Wide - 7 })
-            foreach (var y in new[] { _top + 4, _top + _height - 7 })
-            {
-                canvas.Fill(x, y, 3, 3, ink);
-                canvas.Fill(x, y, 2, 2, edge);
-            }
-        for (var i = 0; i < _lines.Count; i++) Cut(canvas, i, 1, ink);
+        if (_book)          // the fold, and the edges of the pages under this one
+            foreach (var x in new[] { Left + 8, Left + Wide - 4, Left + Wide - 7 }) canvas.Fill(x, _top, 1, _height, low);
+        if (!_paper)
+            foreach (var x in new[] { Left + 4, Left + Wide - 7 })
+                foreach (var y in new[] { _top + 4, _top + _height - 7 })
+                {
+                    canvas.Fill(x, y, 3, 3, ink);
+                    canvas.Fill(x, y, 2, 2, edge);
+                }
+        if (!_paper)
+            for (var i = 0; i < _lines.Count; i++) Cut(canvas, i, 1, ink);
         for (var i = 0; i < _lines.Count; i++) Cut(canvas, i, 0, Canvas.Colour(_lines[i].Hand.Colour));
     }
 
     void Cut(Canvas canvas, int index, int down, uint colour)
     {
         var (hand, text, y) = _lines[index];
-        double x = Left + Margin;
+        Cut(canvas, hand, text, index, Left + Margin, _top + y, down, colour);
+    }
+
+    /// <summary>One line of lettering straight onto the picture.</summary>
+    public static void Write(Canvas canvas, string hand, string text, int x, int y)
+    {
+        foreach (var down in new[] { 2, 1 }) Cut(canvas, Hands[hand], text, 0, x, y, down, Canvas.Colour("08080d"));
+        Cut(canvas, Hands[hand], text, 0, x, y, 0, Canvas.Colour(Hands[hand].Colour));
+    }
+
+    static void Cut(Canvas canvas, Hand hand, string text, int index, double x, int y, int down, uint colour)
+    {
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
-            if (c != ' ')
+            if (hand == Hands["print"])
+            {
+                // Printed letters are stacks of blocks. The same letter always looks the same, but nobody aboard can read it.
+                if (c != ' ' && down == 0)
+                    for (var cell = 0; cell < 20; cell++)
+                        if (Noise(char.ToUpperInvariant(c) * 7, cell / 4 * 2 + Math.Abs(cell % 4 * 2 - 3) / 2) % 100 < 56) canvas.Fill((int)x + cell % 4 * 2, y + cell / 4 * 2, 2, 2, colour);
+            }
+            else if (c != ' ')
             {
                 var tall = char.IsLower(c) ? hand.Small : hand.Tall;
                 var wide = hand.Wide * (char.IsLower(c) ? 0.85 : 1);
-                var bottom = _top + y + hand.Tall + Wobble(hand, index, i, 0) * 0.6;
+                var bottom = y + hand.Tall + Wobble(hand, index, i, 0) * 0.6;
                 foreach (var (stroke, s) in Letters[char.ToUpperInvariant(c)].Select((v, n) => (v, n)))
                 {
                     var points = stroke.Select((p, n) =>

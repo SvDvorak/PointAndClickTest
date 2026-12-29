@@ -1,0 +1,250 @@
+# The Bridge, once a warship. Nobody jokes here.
+
+room bridge "Bridge"
+  picture bridge
+  floor 12 118 308 152
+  start 46 126 right
+
+piece message_carved 68 60 if message
+piece offer_carved 86 69 if ended_home
+piece offer_carved 86 69 if ended_find
+piece lodger_hover 262 34 if calm
+
+spot friend "orange creature"
+  area 262 34 312 67
+  stand 270 122 back
+spot order_wait "upper carving"
+  area 64 25 150 57
+  stand 107 120 back
+spot strip "bare strip" if !message
+  area 64 57 150 75
+  stand 107 120 back
+spot message_spot "carved message" if message
+  area 64 57 150 75
+  stand 107 120 back
+spot order_carry "lower carving"
+  area 64 75 150 107
+  stand 107 120 back
+spot note "printed note"
+  area 152 53 175 81
+  stand 163 120 back
+spot grille "speaker"
+  area 153 28 173 48
+  stand 163 120 back
+spot chair "captain's chair"
+  area 228 84 257 116
+  stand 218 126 right
+spot titan "window"
+  area 182 14 318 84
+  stand 210 120 back
+spot consoles "consoles"
+  area 170 84 312 114
+  stand 196 120 back
+spot chamber_door "chamber door"
+  area 3 37 59 115
+  stand 36 122 left
+
+enter bridge if !~bridge
+  set ~bridge
+  wait 2
+
+look order_wait
+  open order_wait
+carving order_wait
+  neat: WAIT.
+  neat: Wait here until everyone in the book is accounted for.
+  neat: Roux.
+look order_carry
+  open order_carry
+carving order_carry
+  scratched: CARRY.
+  scratched: Carry anyone in danger to the nearest harbour.
+  scratched: Kaul.
+
+look strip
+  teo: Bare metal, between the orders. Somebody left room.
+look message_spot
+  open message
+carving message
+  own: TILLER. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you.
+  own: Roux. Kaul.
+use message_spot if done
+  teo: There's room under it for one more line.
+use message_spot
+  teo: It's said. It just can't count it yet.
+
+with pen on strip if !note_read
+  teo: Carve what? I don't know what it says yet.
+with pen on strip if core
+  set message
+  pose back
+  wait 2
+  now
+  open message
+  wait 1
+  tiller: I can feel that. I cannot tell how much it is.
+with pen on strip
+  set message done
+  pose back
+  wait 2
+  now
+  open message
+  wait 1
+  do letter
+with pen on message_spot if done
+  pose back
+  talk offer
+with pen on message_spot
+  teo: It's all there. It can't count to two hundred and twelve without its core.
+with core on message_spot
+  teo: That goes back where I got it.
+with pen on order_wait
+  teo: That's a captain's order. I'm not a captain.
+with pen on order_carry
+  teo: That's a captain's order. I'm not a captain.
+
+with cup on strip if note_read
+  tiller: You are holding something. I can only feel what is cut into me.
+with tape on strip if note_read
+  teo: They used tape. It never felt it.
+with tape on strip
+  teo: I've nothing to put up there.
+with notice on strip if note_read
+  teo: Printed. Taped to a wall. I was about to do the same thing.
+with notice on strip
+  teo: This is the wall it goes on. In a minute.
+
+look note if note_read
+  teo: Ink. It was here the whole time.
+look note
+  set ~saw_note
+  open note_print
+  teo: Printed, and taped up. I can't read a word of it.
+use note if note_read
+  teo: I'll leave it where they put it.
+use note
+  set ~saw_note
+  open note_print
+  teo: Printed, and taped up. I can't read a word of it.
+with pen on note if !note_read
+  teo: Copy it onto what? Not that wall. Not until I know what it says.
+with pen on note
+  teo: I've copied it already.
+with cup on note if !note_read
+  teo: It's metal. I'd need the pen as well.
+with notice on note if note_read
+  teo: They're the same thing. Mine and theirs.
+with tape on note
+  teo: It's held for thirty-one years.
+carving note_print paper
+  print: Tiller. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you.
+  print: Roux. Kaul.
+
+look titan
+  teo: Titan. It's meant to be further away than that.
+look chair
+  teo: Nobody's sat there for thirty-one years.
+use chair if done
+  teo: Not without asking.
+use chair
+  teo: It isn't mine.
+look consoles
+  teo: All dead. It was never steered from here. Not really.
+look chamber_door
+  teo: Back to Tiller.
+use chamber_door
+  go chamber
+
+# After the letter, a word from whichever speaker is nearest.
+
+enter crew if done !~wall_crew
+  set ~wall_crew
+  murmur tiller There is still bare metal on that wall.
+enter garden if done !~wall_garden
+  set ~wall_garden
+  murmur tiller There is still bare metal on that wall.
+enter landing if done !~wall_landing
+  set ~wall_landing
+  murmur tiller There is still bare metal on that wall.
+
+# The offer. Teo isn't a captain, so it isn't an order. Nobody speaks after Tiller's answer.
+
+topic offer home "COME BACK WITH ME."
+  set ended_home
+  wait 2
+  now
+  open offer_home
+  wait 1.5
+  tiller: Yes. I would like that.
+  wait 1.5
+  dark 1.5
+  view outside
+  light 1.5
+  wait 2
+  view outside_burn
+  wait 6
+  dark 1.5
+  view none
+  stand 243 118 front
+  light 1.5
+  wait 4
+  open report 8
+  wait 2
+  dark 1.5
+  open book_home 10
+  wait 1.5
+  end
+topic offer find "GO AND FIND THEM."
+  set ended_find
+  wait 2
+  now
+  open offer_find
+  wait 1.5
+  tiller: Yes. I would like that.
+  wait 1
+  walk 270 122
+  pose back
+  wait 1
+  pose reach
+  wait 2
+  tremor 5
+  wait 5
+  pose stand
+  wait 1
+  dark 1.5
+  view outside
+  light 1.5
+  wait 3
+  view fold_1
+  wait 1.6
+  view fold_2
+  wait 1.6
+  view gone
+  wait 6
+  dark 1.5
+  open book_find 10
+  wait 1.5
+  end
+topic offer wait "Not yet."
+  leave
+carving offer_home
+  own: All 212. We counted twice. Don't wait for us. Thank you.
+  own: Roux. Kaul.
+  own: COME BACK WITH ME.
+carving offer_find
+  own: All 212. We counted twice. Don't wait for us. Thank you.
+  own: Roux. Kaul.
+  own: GO AND FIND THEM.
+carving report paper
+  ink: Long Accord.
+  ink: Status: not empty.
+  ink: Do not scrap.
+  ink: T. Marsh.
+carving book_home book
+  ink: Two hundred and twelve. Ashore.
+  ink: Teo Marsh. Engineer. Home.
+  ink: Tiller. Crew. Home.
+carving book_find book
+  ink: Two hundred and twelve. Ashore.
+  ink: Teo Marsh. Engineer. Ashore.
+  ink: Tiller. Crew. Gone after them.
