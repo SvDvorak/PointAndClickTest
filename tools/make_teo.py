@@ -214,7 +214,7 @@ def climb(i):
 FRAMES += [("front", [still(10, 31), still(10, 31, 1)]), ("back", [still(70, 91), still(70, 91, 1)]), ("climb", [climb(0), climb(1)])]
 
 
-def carve(i):
+def carve(i, pen=True):
     """From behind, with the pen hand up against the wall. The hand travels a little between frames."""
     im = still(70, 91)
     for y in range(17, 32):                         # take the hanging right arm away
@@ -229,7 +229,7 @@ def carve(i):
     hand = (MID + 8 + i, FLOOR - 41 + (i % 2))
     outline_first(im, lambda l: limb(l, [hand, (hand[0], hand[1] + 1)], 1.4, SKIN))
     outline_first(im, lambda l: limb(l, [(MID + 6, FLOOR - 34), (MID + 11, FLOOR - 33), (hand[0], hand[1] + 3)], 2.0, SLEEVE))
-    for n, h in enumerate(("b07f22", "9cc6ff")):    # the pen
+    for n, h in enumerate(("b07f22", "9cc6ff") if pen else ()):
         im.putpixel((hand[0] - 1 - n, hand[1] - 1 - n), rgb(h))
     return im
 
@@ -247,6 +247,7 @@ FRAMES += [
     ("talk", [side(*STAND, (6, 40), (-4, 4)), side(*STAND, (10, 58), (-3, 5), lean=0.6), side(*STAND, (4, 28), (-3, 5), lean=0.6)]),
     ("sit", [side((9, 0, 0), (7, 0, 0), (22, 62), (16, 56), drop=8.5, lean=-0.6), side((9, 0, 0), (7, 0, 0), (23, 63), (17, 57), drop=8.8, lean=-0.2)]),
     ("carve", [carve(0), carve(1), carve(2), carve(1)]),
+    ("press", [carve(0, False), carve(3, False)]),
     ("cube", [cube(0), cube(1)]),
     ("fall", [side((8, 1, 0.2), (3, 0, 0), (-50, -20), (60, 80), drop=7, lean=-5), side((11, 0, -0.4), (8, 0, -0.3), (-40, -12), (-24, 0), drop=13.5, lean=-5)]),
     ("rise", [side((4, 0, 0), (-4, 1, 0.3), (40, 25), (10, 30), drop=8, lean=7), side((3, 0, 0), (-3, 0, 0), (30, 40), (0, 20), drop=3, lean=4)]),

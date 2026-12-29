@@ -14,7 +14,7 @@ piece battery 77 91 if !took_battery
 piece cup 200 75 if !took_cup
 piece labels_carved 252 80 if levers_carved
 piece doors_open 11 56 if corridors
-piece lodger_hover 98 12 floats if calm
+piece lodger_hover 98 14 floats if calm
 loop landing 1
 loop lodger_hum 0.5 if calm
 
@@ -25,7 +25,7 @@ spot cup_spot "metal cup" if !took_cup
   area 197 72 209 84
   stand 196 118 right
 spot friend "orange creature" if calm
-  area 98 12 150 47
+  area 95 12 153 50
   stand 126 122 back
 spot welcome "carving"
   area 77 61 89 78
@@ -86,7 +86,7 @@ enter landing if !~arrived
   set ~arrived
   sound airlock
   wait 3
-  teo: Seventy-three hulls, and thirty-one years without a word. Nobody aboard. Good.
+  teo: The Long Accord. Thirty-one years without a word. Nobody aboard. Good.
   teo: One notice to put up on the bridge, and I can go home.
 
 after landing 6 if !first_burn
@@ -125,7 +125,7 @@ use doors
 with battery on doors
   teo: It's fed from that lever panel. One cell won't move it.
 look poster if levers_carved
-  teo: Rows and times, I'd guess. A sailing timetable. Nothing's sailing.
+  teo: Rows of times, maybe. Departures.
 look poster
   teo: Coloured blocks, in rows. It might be writing. It isn't any I know.
 with pen on poster if pen_on
@@ -276,6 +276,6 @@ look benches if done
 look benches
   teo: The dust is even. Nobody's sat here in a long time.
 look window
-  teo: Other ships. Bits of them. I can't see where one stops.
+  teo: Seventy-three ships, grown together. I can't see where one stops.
 look lamp
   teo: One bulb left. Somebody chose which one to save.

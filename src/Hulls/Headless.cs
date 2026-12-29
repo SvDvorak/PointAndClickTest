@@ -179,8 +179,15 @@ sealed class Headless : IHost
             {
                 Files.Log($"--- walkthrough, {(coreFirst ? "core back first" : "message first")}, {ending}");
                 var play = New();
+                var trace = new List<string>();
+                Sounds.Trace = line => trace.Add(FormattableString.Invariant($"{play.Seconds:0.00} {line}"));
+                Sounds.Hold(new Dictionary<string, float>(), 0);
+                Sounds.Music(null);
+                trace.Clear();
                 play.Walkthrough(coreFirst, ending, pictures: !coreFirst && ending.StartsWith("COME"));
                 Files.Log($"     {play.Clicks} clicks, {play.Seconds / 60:0.0} minutes if every line were read in half a second");
+                Sounds.Trace = null;
+                File.WriteAllLines(Path.Combine(Files.Home, $"sounds-{(coreFirst ? "core" : "message")}-{(ending.StartsWith("COME") ? "home" : "find")}.txt"), trace);
                 if (!coreFirst && ending.StartsWith("COME")) File.WriteAllLines(Path.Combine(Files.Home, "script.txt"), play.Lines);
             });
         foreach (var seed in new[] { 1, 2 }) Try($"random clicking, seed {seed}", () => New().Monkey(seed, 60));

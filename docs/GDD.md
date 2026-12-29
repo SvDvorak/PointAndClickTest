@@ -122,7 +122,7 @@ The first half is taught in Puzzle 1. The second half is never stated outright. 
 ### Hints
 Every room has a speaker grille that gives three hints per puzzle, from a nudge to a plain answer. At first it sounds like a flat automatic announcement: "Corridor power is off. The switches are not marked." Later the player realises it was Tiller all along.
 
-In the finale Tiller doesn't know the answer, so its hints are honest questions: "I feel two orders on that wall, and then nothing. Is there something there?", then "What is it made of?", then "Whatever it says, put it where I can feel it." If the player is still stuck, Teo thinks the answer aloud. Hints follow what has actually been done: taping the window before signing, for example, has its own.
+In the finale Tiller doesn't know the answer, so its hints are honest questions: "One order on that wall, then another, and then nothing. Is there something there?", then "What is it made of?", then "Whatever it says, put it where I can feel it." If the player is still stuck, Teo looks at the place that matters: "Bare metal, between the orders. Somebody left room." Hints follow what has actually been done: taping the window before signing, for example, has its own.
 
 ## 5. Rooms
 
@@ -210,7 +210,7 @@ A puzzle here means an obstacle that needs one idea worked out from clues, then 
 - **Clues:** the two orders with a bare strip between them, the note, and the four plants listed in section 4.
 - **Idea:** they did tell Tiller. They told it in ink.
 - **Actions:**
-  1. Use the pen on the note. Teo: "I could copy it. Not onto that wall, though. Whatever goes there, it obeys." Use the pen on the cup, the only spare metal she carries. ("The one thing here nobody's scratched anything into.") The scratches become readable: *TILLER. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you. Roux. Kaul.* She turns away from the wall and says only: "Thirty-one years."
+  1. Use the pen on the note. Teo: "I could copy it. Not there. Not yet." Use the pen on the cup, the only spare metal she carries. ("The one thing here nobody's scratched anything into.") The scratches become readable: *TILLER. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you. Roux. Kaul.* She stays facing the note, and after a while says only: "Thirty-one years."
   2. Carve the message into the bare strip. If ARITHMETIC is still out, Tiller says: "I can feel that. I cannot tell how much it is." That is the clue for step 3: without it, Tiller can't count to 212.
   3. Put ARITHMETIC back.
 - **Either order works.** Whichever of steps 2 and 3 comes last triggers the scene below, so it is staged twice: at the tank, watching the lamps, or on the bridge, hearing it through the speaker. If the core goes back first, the turns restart, but Tiller finds a way to help without breaking its rules: "I am locking the bridge door. I am doing it slowly. Please hurry."
@@ -232,7 +232,7 @@ A puzzle here means an obstacle that needs one idea worked out from clues, then 
 
 Each lamp goes out as its order ends. The player is free to walk about first: the book can be read, name by name, and Tiller has something new to say about everything. The first time Teo walks into the Crew Hall, Garden or Landing Hall, the speaker says, once: "There is still bare metal on that wall."
 
-On the bridge there is room under the message for one more line. Teo: "I'm not a captain. So it isn't an order. It's only an offer." She carves it:
+On the bridge there is room under the message for one more line. Teo: "I'm no captain. It can say no." She carves it:
 - **COME BACK WITH ME.** Tiller: "Yes. I would like that." The engines light once and stay lit, one steady burn toward Earth. Months later Titan is gone from the window and there is one small blue light ahead. Teo sits in the captain's chair with the Lodger leaning on her shoulder. She takes out the scrap notice, turns it over and writes a new report: *Status: not empty. Do not scrap.* The book: *Tiller. Crew. Home.* **The cost:** the 212 never learn that it got their letter.
 - **GO AND FIND THEM.** Tiller: "You did not need to carve that one. Thank you." Teo holds the Lodger until it hums, and the hum spreads through the hull. She presses her cube and is gone, and for a moment the Lodger hums alone. From outside, the station folds once, twice, and is gone. The book: *Tiller. Crew. Gone after them.* **The cost:** Teo never learns whether it arrived.
 
@@ -252,7 +252,7 @@ pen on note, then pen on cup -> message carved, ARITHMETIC back (either order) -
 
 ## 8. Walkthrough, first click to ending
 
-1. **Landing Hall.** Quiet and dark. Teo: "Seventy-three hulls, and thirty-one years without a word. Nobody aboard. Good." She has one notice to put up on the bridge. Then the engines fire and the lights drop. The cube is dull: it needs the station still for a minute.
+1. **Landing Hall.** Quiet and dark. Teo: "The Long Accord. Thirty-one years without a word. Nobody aboard. Good." She has one notice to put up on the bridge. Then the engines fire and the lights drop. The cube is dull: it needs the station still for a minute.
 2. Look at the poster (gibberish) and the carving beside it (clear). Try the levers (nothing). Read the carvings below them.
 3. Take the battery from the cart and the cup from the bar. Climb to the **Workshop**.
 4. Take the pen and the tape. Put the battery in the pen. Read the carvings by the Kant counter and the tug hatch.

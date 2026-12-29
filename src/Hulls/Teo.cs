@@ -89,6 +89,7 @@ sealed class Teo
             "climb" => (int)(_time / 0.28) % count,
             "talk" => (int)(_time / 0.45) % count,
             "carve" => (int)(_time / 0.16) % count,
+            "press" => (int)(_time / 0.5) % count,
             "rise" => Math.Min(count - 1, (int)(_time / 0.45)),
             _ => Math.Min(count - 1, (int)(_time / 0.22)),
         };

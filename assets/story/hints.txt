@@ -55,7 +55,7 @@ use grille if !bridge_open
 
 use grille if !note_read !~h51
   set ~h51
-  tiller: I feel two orders on that wall, and then nothing. Is there something there?
+  tiller: One order on that wall, then another, and then nothing. Is there something there?
 use grille if !note_read !~h52
   set ~h52
   tiller: What is it made of?
@@ -65,7 +65,7 @@ use grille if !message !~h53
   set ~h53
   tiller: Whatever it says, put it where I can feel it.
 use grille if !message
-  teo: Between the two orders. It'd feel it there.
+  teo: Bare metal, between the orders. Somebody left room.
 use grille if core !~h61
   set ~h61
   tiller: I can feel it. I cannot tell how much it is.

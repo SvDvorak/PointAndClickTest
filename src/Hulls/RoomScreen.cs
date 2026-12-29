@@ -132,7 +132,7 @@ sealed class RoomScreen : IScreen
         _tremor -= Frame;
         _hush -= Frame;
         _drift += Frame;
-        _nearness = Math.Clamp(_nearness + (_near ? Frame : -Frame) / 1.3, 0, 1);
+        _nearness = Math.Clamp(_nearness + (_near ? Frame : -Frame) / 1.8, 0, 1);
         Ambience();
         _light = _light < _lightGoal ? Math.Min(_lightGoal, _light + _lightSpeed * Frame) : Math.Max(_lightGoal, _light - _lightSpeed * Frame);
         if (_page != null)
@@ -300,7 +300,7 @@ sealed class RoomScreen : IScreen
             case "now": _shown = Now.View; break;
             case "show": _shown.Add(step.Text); break;          // in the picture only, until the next "now"
             case "hide": _shown.Remove(step.Text); break;
-            case "near": _near = true; break;
+            case "near": _near = true; _teo.FacingLeft = _teo.X > 200; break;     // the side it comes to
             case "away": _near = false; break;
             case "swap": SwapLamps(step.Text); _host.Sounds.Play("relay"); break;
             case "music": _host.Sounds.Music(step.Text == "none" ? null : step.Text); break;
@@ -418,19 +418,23 @@ sealed class RoomScreen : IScreen
     /// <summary>The creature drifts where it is, ribbons waving, or comes down to lean on Teo.</summary>
     void DrawFloating(Canvas canvas, Piece piece)
     {
+        static double Ease(double t) => (t = Math.Clamp(t, 0, 1)) * t * (3 - 2 * t);
         var left = _teo.X > 200;            // which side of Teo there is room on
-        var t = _nearness * _nearness * (3 - 2 * _nearness);
-        var picture = Load("pieces/" + (_nearness > 0.4 ? "lodger_lean" : piece.Picture));
-        double x = piece.X + ((left ? _teo.X - 64 : _teo.X + 12) - piece.X) * t,
-               y = piece.Y + (_teo.Y - 53 - piece.Y) * t + 1.6 * Math.Sin(_drift * 1.1);
-        var flip = left && _nearness > 0.4;
+        // Across first and then down, so that it never passes in front of her face.
+        double across = Ease(_nearness / 0.65), down = Ease((_nearness - 0.45) / 0.55), wander = 5 * (1 - across), way = Math.Cos(_drift * 0.45);
+        double x = piece.X + ((left ? _teo.X - 64 : _teo.X + 12) - piece.X) * across + wander * Math.Sin(_drift * 0.45),
+               y = piece.Y + (_teo.Y - 53 - piece.Y) * down + 1.6 * Math.Sin(_drift * 1.1);
+        var leaning = _nearness > 0.45 || Math.Abs(way) > 0.8;      // it tips the wing on the side it is moving to
+        var picture = Load("pieces/" + (leaning ? "lodger_lean" : piece.Picture));
+        var flip = leaning && (_nearness > 0.45 ? left : way > 0);
+        var level = _room.Id == "chamber" ? 0.7 + 0.3 * across : 1;     // Tiller is what matters in there
         for (var row = 0; row < picture.Height; row++)
         {
             var hang = Math.Max(0, row - 14) / (double)(picture.Height - 14);       // the ribbons, more towards their ends
             var wave = (int)Math.Round(2 * hang * Math.Sin(_drift * 2.1 - row * 0.28));
             for (var col = 0; col < picture.Width; col++)
                 if (picture.Pixels[row * picture.Width + (flip ? picture.Width - 1 - col : col)] is var p && p >> 24 > 127 && (int)Math.Round(y) + row < Canvas.RoomHeight)
-                    canvas.Dot((int)Math.Round(x) + col + wave, (int)Math.Round(y) + row, p);
+                    canvas.Dot((int)Math.Round(x) + col + wave, (int)Math.Round(y) + row, Canvas.Darker(p, level));
         }
     }
 
@@ -456,7 +460,7 @@ sealed class RoomScreen : IScreen
         var (middle, bottom) = who == "teo" ? ((int)_teo.X, _teo.HeadTop - 3)
             : from == null || who == "note" ? (Canvas.Width / 2, 84)
             : from.Id == "tank" ? ((from.Left + from.Right) / 2, 30 + lines.Count * Font.LineHeight)
-            : ((from.Left + from.Right) / 2, from.Bottom + 4 + lines.Count * Font.LineHeight);
+            : ((from.Left + from.Right) / 2, Math.Max(from.Top - 2, 3 + lines.Count * Font.LineHeight));     // above the speaker, clear of what is on the walls
         var widest = lines.Max(_host.Font.Measure) / 2 + 12;
         if (who != "teo" && Math.Abs(Math.Clamp(middle, widest, Canvas.Width - widest) - _teo.X) < widest && _view == null) bottom = Math.Min(bottom, _teo.HeadTop - 3);     // never over her face
         var top = Math.Max(3, bottom - lines.Count * Font.LineHeight);

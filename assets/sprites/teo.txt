@@ -10,6 +10,7 @@ climb 20 2
 talk 22 3
 sit 25 2
 carve 27 4
-cube 31 2
-fall 33 2
-rise 35 2
+press 31 2
+cube 33 2
+fall 35 2
+rise 37 2

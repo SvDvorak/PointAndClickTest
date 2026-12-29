@@ -52,6 +52,13 @@ sealed class Canvas
         foreach (var p in Pixels) file.Write((p & 0xFF00FF00) | (p & 0xFF) << 16 | (p >> 16 & 0xFF));
     }
 
+    public static uint Darker(uint p, double level)
+    {
+        if (level >= 1) return p;
+        var k = (uint)(level * 256);
+        return p & 0xFF000000 | (p & 0xFF00FF) * k >> 8 & 0xFF00FF | (p & 0xFF00) * k >> 8 & 0xFF00;
+    }
+
     /// <summary>Fades everything painted so far: 1 leaves it alone, 0 makes it black.</summary>
     public void Dim(double level)
     {

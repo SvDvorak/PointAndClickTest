@@ -103,10 +103,10 @@ scene copy_note
   wait 2.6
   now
   open cup_note
-  pose front
+  pose back
   wait 2.6
   teo: Thirty-one years.
-  wait 1.2
+  wait 2
 with pen on cup if note_read
   teo: It says all it needs to.
 with pen on cup
@@ -160,14 +160,14 @@ look friend
   teo: Flat as a leaf, with nine ribbons and no face. It's humming.
 use friend if @bridge
   near
-  wait 1.6
+  wait 2
   pose reach
   wait 1
   teo: It's warm. It leans.
   away
 use friend
   near
-  wait 1.6
+  wait 2
   pose reach
   wait 1
   teo: It leans on my hand. It's warm.

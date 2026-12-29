@@ -14,10 +14,10 @@ piece chair_front 225 85 front if #home
 piece message_carved 68 60 if message
 piece offer_carved 86 69 if ended_home
 piece offer_carved 86 69 if ended_find
-piece lodger_hover 4 3 floats if calm
+piece lodger_hover 7 3 floats if calm
 
 spot friend "orange creature"
-  area 4 3 56 37
+  area 3 1 63 37
   stand 30 126 back
 spot order_wait "upper carving"
   area 64 25 150 57
@@ -103,7 +103,7 @@ with pen on message_spot if done !~offer
   set ~offer
   pose back
   wait 0.8
-  teo: I'm not a captain. So it isn't an order. It's only an offer.
+  teo: I'm no captain. It can say no.
   talk offer
 with pen on message_spot if done
   pose back
@@ -141,7 +141,7 @@ with notice on strip
   teo: This is the wall it goes on. Not till I know what that other notice says.
 
 look note if note_read
-  teo: Ink. Their pen was dead, so they used what they had. It was here the whole time.
+  teo: Ink. It was here the whole time.
 look note
   set ~saw_note
   open note_print
@@ -153,7 +153,7 @@ use note
   open note_print
   teo: Printed, and taped up. I can't read a word of it.
 with pen on note if !note_read
-  teo: I could copy it. Not onto that wall, though. Whatever goes there, it obeys.
+  teo: I could copy it. Not there. Not yet.
 with pen on note
   teo: I've copied it already.
 with cup on note if !note_read
@@ -243,14 +243,14 @@ topic offer find "GO AND FIND THEM."
   walk 128 128
   face right
   near
-  wait 1.6
+  wait 2
   pose reach
   show #happy
   wait 3
   tremor 5
   wait 4
   away
-  wait 1.5
+  wait 2
   pose cube
   sound cube
   wait 2.6

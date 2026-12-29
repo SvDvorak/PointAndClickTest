@@ -16,6 +16,8 @@ sealed class Sounds(AudioDevice? device, TitleStorage? storage)
 
     /// <summary>Called with the name of every one-off sound and piece of music as it starts.</summary>
     public Action<string>? Heard;
+    /// <summary>Called with everything that changes what can be heard, for tools/mix.py.</summary>
+    public Action<string>? Trace;
     public IEnumerable<string> Looping => _wanted.Keys;
     public string? Tune { get; private set; }
 
@@ -33,6 +35,7 @@ sealed class Sounds(AudioDevice? device, TitleStorage? storage)
     public bool Play(string name, float level = 1)
     {
         Heard?.Invoke(name);
+        Trace?.Invoke(FormattableString.Invariant($"play {name} {level}"));
         if (device == null || Load(name) is not { } buffer) return false;
         var voice = device.Obtain<TransientVoice>(buffer.Format);
         voice.SetVolume(level);
@@ -49,12 +52,14 @@ sealed class Sounds(AudioDevice? device, TitleStorage? storage)
         foreach (var name in _wanted.Keys.Where(n => !wanted.ContainsKey(n)).ToList())
         {
             _wanted.Remove(name);
+            Trace?.Invoke(FormattableString.Invariant($"loop {name} 0 {seconds}"));
             if (_loops.TryGetValue(name, out var voice)) voice.SetVolume(0, seconds, Straight);
         }
         foreach (var (name, level) in wanted)
         {
             if (_wanted.TryGetValue(name, out var now) && now == level) continue;
             _wanted[name] = level;
+            Trace?.Invoke(FormattableString.Invariant($"loop {name} {level} {seconds}"));
             if (device == null) continue;
             if (!_loops.TryGetValue(name, out var voice))
             {
@@ -72,6 +77,7 @@ sealed class Sounds(AudioDevice? device, TitleStorage? storage)
     public void Music(string? name, float fade = 3)
     {
         if (name == Tune) return;
+        Trace?.Invoke(FormattableString.Invariant($"music {name ?? "none"} {fade}"));
         if (Tune != null && _tunes.TryGetValue(Tune, out var old)) old.SetVolume(0, fade, Straight);
         Tune = name;
         if (name == null) return;

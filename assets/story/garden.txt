@@ -20,7 +20,7 @@ spot lodger "orange creature" if !calm
   area 211 60 233 110
   stand 206 122 right
 spot friend "orange creature" if calm
-  area 228 24 280 59
+  area 225 22 283 60
   stand 250 122 back
 spot switch "red switch"
   area 164 95 176 110
@@ -143,7 +143,7 @@ with cup on soil_tray
   now
   teo: Nothing left alive in this one.
 look racks if done
-  teo: Somebody left these growing for whoever came next. That'd be me.
+  teo: Nobody's picked these in thirty-one years. They kept on.
 look racks
   teo: Mushrooms. Some have rotted down and grown up through themselves.
 look garden_carving

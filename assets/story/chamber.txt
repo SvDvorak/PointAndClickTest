@@ -19,7 +19,7 @@ loop chamber 1
 loop lodger_hum 0.5 if calm
 
 spot friend "orange creature"
-  area 262 6 314 41
+  area 259 4 317 42
   stand 270 122 back
 spot core_caution "first cylinder" if !cores_carved
   area 36 61 50 88
@@ -207,7 +207,7 @@ topic tiller feel "How does it feel?" if core !message
 topic tiller leaving "What happens if I go now?" if core !message
   tiller: You will be safe. I will be waiting. Waiting does not need any counting.
 topic tiller wall "What's on the bridge?" if bridge_open !note_read
-  tiller: My orders. I feel two of them on the wall, and then nothing.
+  tiller: My orders. One, then another, and then nothing.
 topic tiller hurry "How long have I got?" if !core bridge_open !message
   tiller: The hull has nine breaches. I would not like to count a tenth.
 
@@ -236,7 +236,7 @@ topic tiller safe_again "They really are safe." if note_read !message ~told_it
   tiller: I believe you. I am not allowed to act on it.
 topic tiller felt "Can you feel it?" if message !done
   tiller: Yes. I can feel all of it. I cannot tell how much it is.
-  tiller: It has a number in it. I think I need my arithmetic for this.
+  tiller: It has a number in it. I cannot tell you which.
 
 topic tiller crew_quiet "Where did everyone go?" if !note_read core
   tiller: The power failed, and I went cold. When I woke, nobody answered.

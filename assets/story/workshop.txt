@@ -18,7 +18,7 @@ spot tape_spot "roll of tape" if !took_tape
   area 82 65 108 82
   stand 95 120 back
 spot friend "orange creature" if calm
-  area 112 2 164 37
+  area 109 0 167 38
   stand 137 122 back
 spot counter "instrument"
   area 143 29 181 68

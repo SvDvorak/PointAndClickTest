@@ -61,7 +61,7 @@ sealed class TitleScreen : IScreen
         host.Sounds.Hold(new Dictionary<string, float>(), 2);
         host.Sounds.Music("arrival");
         void Start() => host.Show(new RoomScreen(host, book, Rulebook.NewGame()));
-        Choices Menu(params (string, Action, bool)[] items) => new(host.Font, 22, 164, 190, [.. items]);
+        Choices Menu(params (string, Action, bool)[] items) => new(host.Font, 22, 164, items.Max(i => host.Font.Measure(i.Item1)) + 6, [.. items]);
         var saved = Saves.Read(book);
         _choices = null!;
         void Main() => _choices = saved == null

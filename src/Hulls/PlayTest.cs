@@ -31,7 +31,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
             if (shown() is not RoomScreen) return;      // the credits
             if (!_game.Busy && !_game.Waiting) return;
             var click = _game.Waiting && i % 30 == 29;
-            if (Film != null && i % 180 == 60) shot($"film-{Film}-{_frames++:00}", _game);
+            if (Film != null && i % (Film is "friend" ? 25 : 180) == (Film is "friend" ? 5 : 60)) shot($"film-{Film}-{_frames++:00}", _game);
             if (click && picture != null) { shot(picture, _game); picture = null; }
             Step(click ? Idle with { Click = true } : Idle);
         }
@@ -108,6 +108,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         With("cup", "empty_pan");
         Reach("filling the pan calms the creature", "calm");
         if (pictures) Room("garden-after");
+        if (pictures) Film = "friend";
+        Use("friend");
+        Film = null;
         Use("far_door");
         Reach("the far door now leads to the Crew Hall", "@crew");
         if (pictures) Room("crew-before");
@@ -116,7 +119,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         Look("tell_til");
         Use("book");
         Choose("Sign it.");
+        if (pictures) Film = "tape";
         With("tape", "crew_window");
+        Film = null;
         Reach("signing, then taping, makes Teo an engineer", "engineer");
         if (pictures) Room("crew-after");
         Use("far_hatch");
@@ -151,7 +156,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         With("pen", "strip");
         With("pen", "note");
         if (pictures) Room("bridge-before");
+        if (pictures) Film = "note";
         With("pen", "cup", P("cup"));
+        Film = null;
         Reach("copying the note onto the cup makes it readable", "note_read");
         With("cup", "strip");
         if (coreFirst)

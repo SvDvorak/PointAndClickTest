@@ -10,13 +10,13 @@ piece vapour 222 26 if !taped
 piece tape_cross 206 50 if taped
 piece hatch_open 270 51 if engineer
 piece told 243 85 if told
-piece lodger_hover 5 4 floats if calm
+piece lodger_hover 7 4 floats if calm
 loop crew 1
 loop hiss 1 if !taped
 loop lodger_hum 0.5 if calm
 
 spot friend "orange creature"
-  area 5 4 57 39
+  area 3 2 63 40
   stand 40 122 back
 spot bunk_left "carved bunk"
   area 66 41 95 66
@@ -78,7 +78,7 @@ look low_bunk
 carving pim_ship
   child: It did the whole ship once. Everyone was cross but it was HAPPY. Pim
 look boot if done
-  teo: One boot. They'll have found that foot a new pair by now.
+  teo: One boot. Its owner got ashore without it.
 look boot
   teo: One boot. Somebody left without it.
 look bunks if done
@@ -158,7 +158,7 @@ with tape on crew_window
   wait 0.8
   teo: That'll hold.
 scene tape
-  pose back
+  pose press
   sound tape
   wait 1.5
   sound seal
