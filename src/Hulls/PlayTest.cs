@@ -11,7 +11,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
     public int Clicks { get; private set; }
     public double Seconds { get; private set; }
     public readonly List<string> Lines = [];
-    public string? Film;                // take a picture every three seconds, under this name
+    public string? Film;                // take a picture every three seconds and of every line, under this name
     int _frames;
 
     void Step(Controls c)
@@ -20,7 +20,11 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         _game.Update(c);
         Seconds += 1 / 60.0;
         if (c.Click || c.Look) Clicks++;
-        if (_game.Saying is { } line && line != before) Lines.Add(line);
+        if (_game.Saying is { } line && line != before)
+        {
+            Lines.Add(line);
+            if (Film != null) shot($"film-{Film}-{_frames++:00}-said", _game);
+        }
     }
 
     /// <summary>Clicks through speech and close-ups until the game waits for the player.</summary>
