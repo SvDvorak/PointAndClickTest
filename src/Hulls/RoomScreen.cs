@@ -26,6 +26,7 @@ sealed class RoomScreen : IScreen
 
     Room _room = null!;
     HashSet<string> _shown = [];        // what the picture shows, which may lag behind the facts during a scene
+    double _hush;                       // above zero: not a sound
     double _roomTime, _wait, _burn, _burnLength, _tremor, _tremorLength, _murmurLeft;
     double _light = 1, _lightGoal = 1, _lightSpeed = 1;
     bool _playing, _moving, _reveal;
@@ -64,6 +65,7 @@ sealed class RoomScreen : IScreen
         _rules = new Rulebook(book);
         Now = now;
         _room = book.Rooms[now.Room];
+        _teo.Stepped = () => host.Sounds.Play("step", 0.8f + 0.2f * (float)Random.Shared.NextDouble());
         Enter(null);
     }
 
@@ -109,19 +111,21 @@ sealed class RoomScreen : IScreen
     Item? ItemAt(int x, int y)
     {
         if (y < 158 || x < 4) return null;
-        var carried = _rules.Carried(_shown).ToList();
+        var carried = _rules.Carried(_shown, Now.Order).ToList();
         var i = (x - 4) / SlotWidth;
         return i < carried.Count ? carried[i] : null;
     }
 
     /// <summary>The middle of an item's slot in the bar, for tests.</summary>
-    public (int X, int Y) SlotOf(string item) => (4 + SlotWidth * _rules.Carried(_shown).ToList().FindIndex(i => i.Id == item) + 9, 168);
+    public (int X, int Y) SlotOf(string item) => (4 + SlotWidth * _rules.Carried(_shown, Now.Order).ToList().FindIndex(i => i.Id == item) + 9, 168);
 
     public void Update(Controls c)
     {
         (_x, _y, _reveal) = (c.X, c.Y, c.Reveal);
         _murmurLeft -= Frame;
         _tremor -= Frame;
+        _hush -= Frame;
+        Ambience();
         _light = _light < _lightGoal ? Math.Min(_lightGoal, _light + _lightSpeed * Frame) : Math.Max(_lightGoal, _light - _lightSpeed * Frame);
         if (_page != null)
         {
@@ -149,6 +153,16 @@ sealed class RoomScreen : IScreen
         if (c.Look) LookAt(c.X, c.Y);
         else if (c.Click) ClickOn(c.X, c.Y);
         else if (_next != null && !_teo.Walking) ReachSpot();
+    }
+
+    /// <summary>Keeps the right loops going for what the picture shows.</summary>
+    void Ambience()
+    {
+        var wanted = new Dictionary<string, float>();
+        if (_hush <= 0 && _view == null)
+            foreach (var loop in _rules.Book.Loops.Concat(_room.Loops))
+                if (loop.When.Holds(_shown)) wanted[loop.Sound] = loop.Level;
+        _host.Sounds.Hold(wanted, _hush > 0 ? 0.2f : 0.9f);
     }
 
     /// <summary>Things that happen by themselves: "after" once, "every" again and again.</summary>
@@ -263,26 +277,35 @@ sealed class RoomScreen : IScreen
                 _murmurLeft = 2.6;
                 break;
             case "wait": _wait = step.Number; break;
-            case "pose": _teo.Pose(step.Words[0]); break;
+            case "pose":
+                _teo.Pose(step.Words[0]);
+                if (step.Text == "climb") _host.Sounds.Play("ladder");
+                if (step.Text == "carve") _host.Sounds.Play("engrave");
+                break;
             case "face": _teo.Face(step.Words[0]); break;
             case "walk": _teo.WalkTo(Number(step.Words[0]), Number(step.Words[1])); break;
             case "stand": _teo.Place(Number(step.Words[0]), Number(step.Words[1]), step.Words[2]); break;
             case "now": _shown = Now.View; break;
-            case "swap": SwapLamps(); break;
+            case "swap": SwapLamps(); _host.Sounds.Play("relay"); break;
+            case "music": _host.Sounds.Music(step.Text == "none" ? null : step.Text); break;
+            case "hush": _hush = step.Number; break;
             case "sound": _host.Sounds.Play(step.Words[0]); break;
             case "open":
                 _page = new CarvingPage(_rules.Book.Carvings[step.Words[0]]);
                 _pageLeft = step.Words.Length > 1 ? Number(step.Words[1]) : 0;
+                if (_rules.Book.Carvings[step.Words[0]].On is var on and not "metal") _host.Sounds.Play(on == "book" ? "page" : "paper");
                 break;
             case "pages": _book = new BookPages(_host.Font); break;
-            case "burn": _burn = _burnLength = step.Number; _teo.Pose("stagger"); break;
-            case "tremor": _tremor = _tremorLength = step.Number; break;
+            case "burn": _burn = _burnLength = step.Number; _teo.Pose("stagger"); _host.Sounds.Play("burn"); break;
+            case "tremor": _tremor = _tremorLength = step.Number; _host.Sounds.Play("tremor", step.Number < 1.5 ? 0.5f : 1); break;
             case "arrive": Arrive(_from); break;
             case "talk": _group = step.Text; break;
             case "leave": _group = null; break;
             case "view":
                 if (step.Text == "none") _view = null;
                 else (_view ??= new Outside()).State = step.Text;
+                if (step.Text == "outside_burn") _host.Sounds.Play("burn_home");
+                if (step.Text.StartsWith("fold")) _host.Sounds.Play("fold");
                 break;
             case "dark" or "light":
                 (_lightGoal, _lightSpeed, _wait) = (step.Do == "light" ? 1 : 0, 1 / step.Number, step.Number);
@@ -333,7 +356,7 @@ sealed class RoomScreen : IScreen
         if (_group == null) return;
         var topics = _rules.Topics(Now, _group);
         _choices = topics.Count == 0 ? null
-            : new Choices(_host.Font, 10, 176, 300, [.. topics.Select(t => (t.Label, (Action)(() => { _heard.Add(t); Play(t); }), _heard.Contains(t)))]);
+            : new Choices(_host.Font, 10, 176, 300, [.. topics.Select(t => (t.Label, (Action)(() => { _heard.Add(t); Play(t); }), _heard.Contains(t) && t.Steps.All(s => s.Do is not "leave" and not "talk")))]);
     }
 
     public void Draw(Canvas canvas)
@@ -396,7 +419,7 @@ sealed class RoomScreen : IScreen
     {
         canvas.Fill(0, Canvas.RoomHeight, Canvas.Width, Canvas.Height - Canvas.RoomHeight, Canvas.Colour("08080d"));
         canvas.Fill(0, Canvas.RoomHeight, Canvas.Width, 1, Canvas.Colour("3e3733"));
-        var carried = _rules.Carried(_shown).ToList();
+        var carried = _rules.Carried(_shown, Now.Order).ToList();
         for (var i = 0; i < carried.Count; i++)
         {
             var x = 4 + i * SlotWidth;

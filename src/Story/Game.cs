@@ -8,13 +8,15 @@ public sealed class Situation
     public const int Version = 1;
     public string Room = "";
     public readonly SortedSet<string> Facts = new(StringComparer.Ordinal);
+    /// <summary>Facts in the order they first became true, so that items keep their place in the bar.</summary>
+    public readonly List<string> Order = [];
 
-    sealed record Saved(int Version, string Room, string[] Facts);
+    sealed record Saved(int Version, string Room, string[] Facts, string[]? Order);
 
     /// <summary>The facts plus which room Teo is in, for testing conditions.</summary>
     public HashSet<string> View => [.. Facts, "@" + Room];
 
-    public string ToJson() => JsonSerializer.Serialize(new Saved(Version, Room, [.. Facts]));
+    public string ToJson() => JsonSerializer.Serialize(new Saved(Version, Room, [.. Facts], [.. Order]));
 
     /// <summary>Returns null if the text is damaged or from another version.</summary>
     public static Situation? FromJson(string json)
@@ -24,6 +26,7 @@ public sealed class Situation
             if (JsonSerializer.Deserialize<Saved>(json) is not { Version: Version, Room: not null, Facts: not null } saved) return null;
             var now = new Situation { Room = saved.Room };
             now.Facts.UnionWith(saved.Facts);
+            now.Order.AddRange(saved.Order ?? []);
             return now;
         }
         catch (JsonException) { return null; }
@@ -59,11 +62,15 @@ public sealed class Rulebook(Book book)
         return [.. book.Rules.Where(r => r.Verb == "topic" && r.Target == group && r.When.Holds(view))];
     }
 
-    /// <summary>General replies take turns, so the same one isn't heard twice in a row.</summary>
+    /// <summary>
+    /// A general reply with a condition comes first, because it says what is wrong right now.
+    /// Those without one take turns, so the same one isn't heard twice in a row.
+    /// </summary>
     Rule? NextInTurn(string key, IEnumerable<Rule> rules)
     {
         var list = rules.ToList();
         if (list.Count == 0) return null;
+        if (list[0].When.Needs.Count > 0) return list[0];
         var n = _turns[key] = _turns.GetValueOrDefault(key, -1) + 1;
         return list[n % list.Count];
     }
@@ -72,8 +79,11 @@ public sealed class Rulebook(Book book)
     {
         now.Facts.ExceptWith(rule.Clear);
         now.Facts.UnionWith(rule.Set);
+        now.Order.AddRange(rule.Set.Where(f => !now.Order.Contains(f)).ToList());
         if (rule.Go != null) now.Room = rule.Go;
     }
 
-    public IEnumerable<Item> Carried(IReadOnlySet<string> facts) => book.Items.Values.Where(i => facts.Contains(i.Id));
+    /// <summary>What Teo carries, first picked up first.</summary>
+    public IEnumerable<Item> Carried(IReadOnlySet<string> facts, List<string> order) =>
+        book.Items.Values.Where(i => facts.Contains(i.Id)).OrderBy(i => order.IndexOf(i.Id));
 }

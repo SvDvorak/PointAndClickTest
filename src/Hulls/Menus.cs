@@ -58,6 +58,8 @@ sealed class TitleScreen : IScreen
 
     public TitleScreen(IHost host, Book book)
     {
+        host.Sounds.Hold(new Dictionary<string, float>(), 2);
+        host.Sounds.Music("arrival");
         var items = new List<(string, Action, bool)>();
         if (Saves.Read(book) is { } saved) items.Add(("Continue", () => host.Show(new RoomScreen(host, book, saved)), false));
         items.Add(("New game", () => host.Show(new RoomScreen(host, book, Rulebook.NewGame())), false));
@@ -135,11 +137,14 @@ sealed class CreditsScreen(IHost host, Book book) : IScreen
     readonly string[] _lines = File.ReadAllLines(Files.Asset("credits.txt"));
     double _time;
     public bool DrawsPointer => true;
+    static readonly Dictionary<string, float> Nothing = [];
     double Gone => Math.Max(0, _time - 3) * 14;
 
     public void Update(Controls c)
     {
         _time += 1 / 60.0;
+        host.Sounds.Hold(Nothing, 3);
+        if (_time > 3) host.Sounds.Music("ending");      // the credits start in silence
         if (_time > 1.5 && (c.Click || c.Skip) || Gone > Canvas.Height + _lines.Length * Font.LineHeight + 20) host.Show(new TitleScreen(host, book));
     }
 

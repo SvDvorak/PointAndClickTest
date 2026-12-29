@@ -16,6 +16,7 @@ sealed class Teo
     public bool FacingLeft;
     public bool Walking { get; private set; }
     public bool Talking;
+    public Action? Stepped;             // each time a foot comes down
     public int HeadTop => (int)Y - 49;
 
     public Teo()
@@ -68,6 +69,7 @@ sealed class Teo
         if (!Walking) return;
         double dx = _toX - X, dy = _toY - Y, left = Math.Sqrt(dx * dx + dy * dy), step = Math.Min(left, Speed * seconds);
         if (left > 0) (X, Y) = (X + dx / left * step, Y + dy / left * step);
+        if ((int)((_walked + step) / 16) != (int)(_walked / 16)) Stepped?.Invoke();
         _walked += step;
         if (left - step > 0.01) return;
         (X, Y) = (_toX, _toY);

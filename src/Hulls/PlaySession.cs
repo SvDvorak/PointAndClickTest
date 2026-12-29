@@ -23,6 +23,7 @@ sealed class PlaySession(string folder) : IHost
 
     public Font Font { get; } = new("font.txt");
     public Sounds Sounds { get; } = new(null, null);
+    static readonly HashSet<string> Unmentioned = ["step", "burn", "tremor"];
     public Settings Settings { get; } = new();
     public bool Fullscreen => false;
     public void ToggleFullscreen() => Tell("[Fullscreen can't be tried here]");
@@ -40,6 +41,7 @@ sealed class PlaySession(string folder) : IHost
         _screen = new TitleScreen(this, _book);
         foreach (var move in old) Make(move);
         _tell = true;
+        Sounds.Heard = name => { if (!Unmentioned.Contains(name)) Tell($"  (sound: {name})"); };
         foreach (var move in fresh)
         {
             Tell($"> {move}");

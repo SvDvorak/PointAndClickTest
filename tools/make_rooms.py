@@ -43,22 +43,18 @@ def c(text):
     return tuple(bytes.fromhex(text)) + (255,)
 
 
-SMALL = ["#.#/#.#/.#.", "##./#../##.", ".#./#.#/#.#", "#../#../###", "###/.#./.#.", "##./#.#/##.", ".##/#../.##", "#.#/##./#.#", ".#./.#./.#.", "##./.#./.##"]
-
-
-def scratches(d, x, y, words, colour, dark="08080d"):
-    """Carved writing seen from across a room: words of tiny uneven letters with a dark lower edge."""
+def scratches(d, x, y, words, dark="08080d"):
+    """Carved writing seen from across a room: slanted strokes, like the ones already painted in the rooms."""
     rnd = random.Random(words[0] * 7 + x)
     for n in words:
-        for _ in range(n):
-            rows, drop = rnd.choice(SMALL).split("/"), rnd.choice((0, 0, 0, 1))
-            for edge, tone in ((1, dark), (0, None)):
-                for dy, row in enumerate(rows):
-                    for dx, mark in enumerate(row):
-                        if mark == "#":
-                            d.point((x + dx, y + dy + drop + edge), fill=c(tone or rnd.choice((colour, colour, "8b8d95"))))
-            x += 4
-        x += 2
+        for k in range(n):
+            tall = rnd.choice((2, 3, 3))
+            for s in range(tall):
+                d.point((x + tall - 1 - s, y + s + 1), fill=c(dark))
+            for s in range(tall):
+                d.point((x + tall - 1 - s, y + s), fill=c(("d8c896", "b9bbbf", "8b8d95")[(s + k) % 3]))
+            x += 3
+        x += 3
 
 
 def patch(im, box, source):
@@ -67,7 +63,7 @@ def patch(im, box, source):
 
 
 def landing_extra(im):
-    new("labels_carved", (43, 8), lambda d, p: [scratches(d, x, 1, [3], "f4e8c4") for x in (3, 18, 33)])
+    new("labels_carved", (43, 8), lambda d, p: [scratches(d, x, 1, [3]) for x in (2, 17, 33)])
 
     def doors(d, p):
         # The two halves slide apart and leave a dark way through.
@@ -145,7 +141,7 @@ def crew(im):
         d.line([(5, 0), (5, 57)], fill=c("3e3733"))
         d.line([(32, 0), (32, 57)], fill=c("3e3733"))
     new("hatch_open", (38, 58), hatch)
-    new("told", (14, 6), lambda d, p: scratches(d, 1, 0, [4], "f4e8c4"))
+    new("told", (14, 6), lambda d, p: scratches(d, 1, 0, [4]))
 
 
 def chamber(im):
@@ -182,7 +178,7 @@ def chamber(im):
         d.line([(10, 0), (10, 16)], fill=c("22222c"))
         d.line([(3, 16), (7, 16)], fill=c("4a4b55"))
     new("slot_empty", (11, 17), slot)
-    new("cores_carved", (58, 7), lambda d, p: [scratches(d, x, 1, [4], "f4e8c4") for x in (3, 17, 31, 45)])
+    new("cores_carved", (58, 7), lambda d, p: [scratches(d, x, 1, [4]) for x in (2, 16, 31, 45)])
 
     def door(d, p):
         d.polygon([(5, 0), (33, 0), (39, 6), (39, 50), (0, 50), (0, 6)], fill=c("08080d"))
@@ -196,8 +192,8 @@ def chamber(im):
 
 
 def bridge(im):
-    new("message_carved", (80, 8), lambda d, p: scratches(d, 2, 1, [5, 3, 6, 2, 5, 3], "f4e8c4"))
-    new("offer_carved", (44, 7), lambda d, p: scratches(d, 1, 0, [4, 3, 5], "f4e8c4"))
+    new("message_carved", (80, 8), lambda d, p: scratches(d, 2, 1, [5, 3, 5, 2, 4, 3]))
+    new("offer_carved", (44, 7), lambda d, p: scratches(d, 1, 0, [4, 3, 5]))
 
 
 def creature():

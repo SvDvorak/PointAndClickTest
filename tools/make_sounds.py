@@ -95,8 +95,10 @@ def finish(name, s):
     if s["kind"] != "music":
         data = data.mean(axis=1, keepdims=True)
     loud = np.abs(data).max(axis=1)
-    if s["kind"] == "effect":
+    if s["kind"] in ("effect", "impact"):
         on = np.flatnonzero(loud > loud.max() * 0.01)                  # 40 dB below the peak counts as silence
+        if s["kind"] == "impact":
+            on = on[on >= np.flatnonzero(loud > loud.max() * 0.15)[0]]
         data = data[max(0, on[0] - 160): on[-1] + 1600]
         data = data * 10 ** (s["level"] / 20) / np.abs(data).max()
         fade = min(len(data) // 4, RATE // 12)

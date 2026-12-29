@@ -35,6 +35,9 @@ public sealed class Spot
 /// <summary>A picture laid over the room while its condition holds.</summary>
 public sealed record Piece(string Picture, int X, int Y, Condition When);
 
+/// <summary>A sound that goes on for as long as its condition holds. Level 1 is as loud as the file.</summary>
+public sealed record Loop(string Sound, float Level, Condition When);
+
 public sealed class Room
 {
     public required string Id, Name;
@@ -43,6 +46,7 @@ public sealed class Room
     public readonly List<(int X, int Y, string Facing, string From)> Starts = [];
     public readonly List<Spot> Spots = [];
     public readonly List<Piece> Pieces = [];
+    public readonly List<Loop> Loops = [];
 }
 
 public sealed class Item
@@ -73,13 +77,14 @@ public sealed record Carving(string Id, string On, List<(string Hand, string Tex
 /// <summary>Everything read from the story files.</summary>
 public sealed class Book
 {
-    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "tremor", "swap", "murmur", "arrive", "talk", "leave", "end", "view", "dark", "light", "stand", "pages", "do"];
+    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "tremor", "swap", "murmur", "arrive", "talk", "leave", "end", "view", "dark", "light", "stand", "pages", "do", "music", "hush"];
     static readonly HashSet<string> Speakers = ["teo", "tiller", "grille", "note"];
 
     public readonly Dictionary<string, Room> Rooms = [];
     public readonly Dictionary<string, Item> Items = [];
     public readonly Dictionary<string, Carving> Carvings = [];
     public readonly List<Rule> Rules = [];
+    public readonly List<Loop> Loops = [];     // heard in every room
     readonly Dictionary<string, Rule> _scenes = [];     // steps shared by several rules through "do NAME"
 
     public static Book Load(string folder)
@@ -148,6 +153,10 @@ public sealed class Book
                 return carving;
             case "use" or "look" or "enter":
                 return Add(new Rule { Verb = w[0], Target = w[1], When = when, File = file, Line = number });
+            case "loop":
+                var loop = new Loop(w[1], float.Parse(w[2], CultureInfo.InvariantCulture), when);
+                (room == null ? Loops : room.Loops).Add(loop);
+                return loop;
             case "scene":
                 var scene = new Rule { Verb = "scene", Target = w[1], When = when, File = file, Line = number };
                 _scenes.Add(w[1], scene);

@@ -1,5 +1,6 @@
 # Every sound in the game: name | kind | seconds | loudness | what it should sound like
-# kind: loop (joined end to start), music (stereo, kept whole), effect (trimmed, mono)
+# kind: loop (joined end to start), music (stereo, kept whole), effect (trimmed, mono),
+#       impact (an effect that must start at once, so any quiet lead-in is cut)
 # loudness: average level in dB for loops and music, peak level in dB for effects
 
 drone | loop | 24 | -24 | The engine of an enormous old spacecraft heard through its hull: a very deep, steady, slightly uneven metallic drone with a slow throb about once every two seconds. No melody, no hiss, no events, no beginning or end. Constant level throughout.
@@ -19,19 +20,19 @@ tiller | music | 60 | -28 | A slow, tender, exhausted theme for an old living ma
 letter | music | 56 | -26 | Music for good news that comes thirty-one years late. Starts from silence with one held string note, then slowly gathers strings and soft piano, warm at last but still restrained, minor turning to major near the end, 58 beats per minute. No drums, no choir, no triumph. Fades out gently.
 ending | music | 75 | -26 | Quiet closing music for a dark story that ends with a small, honest hope. Slow piano and low strings, the same lonely mood as an empty ship but settled now, 56 beats per minute. Long spaces between phrases, no drums, no swelling climax. Ends on a held chord fading to silence.
 
-burn | effect | 5 | -3 | A vast ship's old engines suddenly firing, heard from inside the hull: a violent low boom, the whole metal structure shuddering and groaning, loose things rattling and sliding, then dying away. No music, no voices.
-tremor | effect | 3.5 | -9 | Old engines changing direction, heard from deep inside a big metal hull: a short dull shudder with a low strained groan, then stillness.
+burn | impact | 5 | -3 | A vast ship's old engines suddenly firing, heard from inside the hull: a violent low boom, the whole metal structure shuddering and groaning, loose things rattling and sliding, then dying away. No music, no voices.
+tremor | impact | 3.5 | -9 | Old engines changing direction, heard from deep inside a big metal hull: a short dull shudder with a low strained groan, then stillness.
 tear | effect | 4 | -5 | Somewhere below, a thick steel hull plate slowly tears open: a long, dull, strained shriek of metal, muffled by several decks, ending in a heavy crack.
 lever | effect | 1.5 | -8 | One heavy old industrial lever pulled down: a stiff scrape and a solid, deep clack that takes hold. Close.
 lever_dead | effect | 1.2 | -13 | An old industrial lever flicked with no power behind it: one small, hollow, useless click. Close.
 gust | effect | 3 | -8 | A sudden strong gust of air from a ventilation duct in a metal hall, then a metal shutter slamming closed.
-horn | effect | 3.5 | -4 | A huge old ship's horn sounded once inside a metal hall: very loud, deep, harsh, slightly broken, with a long echo.
+horn | impact | 3.5 | -4 | A huge old ship's horn sounded once inside a metal hall: very loud, deep, harsh, slightly broken, with a long echo.
 shudder | effect | 3 | -9 | Something very large and alive shifts its weight on the other side of a thick metal wall: a slow, soft, heavy drag and a deep shiver. No growl, no voice.
 doors | effect | 3 | -7 | Two heavy, corroded sliding doors getting power for the first time in years: a relay thunk, a groaning slide, and a dull stop. Metal hall echo.
 hatch | effect | 2.5 | -9 | A thick steel ship's hatch swings open on stiff hinges and stops with a dull knock. Close.
 unlock | effect | 1.6 | -9 | A heavy electric bolt inside a steel hatch withdraws by itself: a hum and a solid double clunk, from across a room.
 ladder | effect | 2.2 | -14 | Someone in work boots climbing a few rungs of an old metal ladder, unhurried.
-step | effect | 0.6 | -20 | One single quiet footstep of a worn work boot on a metal deck plate. Dry and close.
+step | impact | 0.6 | -20 | One single quiet footstep of a worn work boot on a metal deck plate. Dry and close.
 pickup | effect | 0.7 | -16 | A small solid metal object lifted from a metal surface by a hand. Short and close.
 engrave | effect | 2.2 | -12 | A hand-held electric engraving pen cutting short strokes into steel: a fine, dry, buzzing scratch in six or seven strokes. Close.
 soil | effect | 1.6 | -14 | Dry earth scooped up with a metal cup. Close.
@@ -43,11 +44,11 @@ page | effect | 1.2 | -14 | One large, thick, old paper page turned slowly. Clos
 pages | effect | 9.5 | -8 | The pages of one large old book turning by themselves: a few slowly, then faster and faster until they are a rushing flutter, then the last page falls and everything is still.
 tape | effect | 2 | -13 | A long strip of strong sealing tape pulled off its roll, torn, and pressed flat with a palm.
 seal | effect | 1.5 | -13 | A thin hiss of escaping air chokes off and stops as it is covered.
-relay | effect | 1 | -14 | One heavy old electrical relay switches over: a solid clunk and a lamp starting to buzz.
+relay | impact | 1 | -14 | One heavy old electrical relay switches over: a solid clunk and a lamp starting to buzz.
 core_out | effect | 3 | -9 | A glass cylinder is unlocked and lifted from an old machine: a soft pneumatic release, a slide of glass on metal, and the machine's hum winding down to nothing.
 core_in | effect | 2.6 | -9 | A glass cylinder is pushed back into an old machine: a slide of glass on metal, a firm click, and a low hum winding up again.
 stop | effect | 6 | -7 | A gigantic ship's engines shut down for good, heard from inside the hull: the deep drone sinks slowly lower and lower, the metal settles with a few long creaks, and then there is nothing at all.
-name | effect | 1.6 | -20 | One soft, slightly worn announcement chime from an old ship's loudspeaker: a single low bell-like tone with a little crackle.
+name | effect | 1.6 | -20 | One low, dull, worn announcement tone from a broken old loudspeaker in an empty hall: a single muffled, slightly flat note, like a tired dinner gong far away, with faint crackle. Lonely and cold, not bright, not playful, not magical.
 paper | effect | 1 | -16 | A stiff sheet of old paper touched and unfolded once. Close.
 cube | effect | 3 | -10 | A small device in the hand wakes up: one clear, cold, rising electric tone, steady and clean, with a slight tremble at the end.
 fold | effect | 4.5 | -6 | Space itself folding shut once: a vast, deep, soft inward rush like a breath drawn in by something enormous, bending in pitch, then a muffled closing thud and silence.

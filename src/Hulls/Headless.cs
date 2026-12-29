@@ -15,6 +15,7 @@ sealed class Headless : IHost
 {
     readonly Canvas _canvas = new();
     int _passed, _failed;
+    readonly HashSet<string> _heard = [];
 
     public Font Font { get; } = new("font.txt");
     public Sounds Sounds { get; private set; } = new(null, null);
@@ -40,6 +41,8 @@ sealed class Headless : IHost
         CheckStory();
         CheckSaves();
         PlayEverything();
+        var silent = _heard.Select(n => n.Replace("music: ", "")).Where(n => !File.Exists(Files.Asset($"sounds/{n}.wav"))).Order().ToList();
+        Files.Log($"     sounds asked for but not made yet: {(silent.Count == 0 ? "none" : string.Join(", ", silent))}");
         Files.Log($"{_passed} passed, {_failed} failed");
         return _failed > 0 ? 1 : 0;
     }
@@ -86,6 +89,12 @@ sealed class Headless : IHost
         Sounds.Volume(0);
         Expect(Sounds.Play("airlock"), "a sound file plays, muted");
         Expect(!Sounds.Play("no-such-sound"), "a missing sound is reported and survived");
+        Sounds.Hold(new Dictionary<string, float> { ["drone"] = 1, ["landing"] = 0.5f }, 0.1f);
+        Thread.Sleep(150);
+        Sounds.Hold(new Dictionary<string, float> { ["landing"] = 1 }, 0.1f);
+        Thread.Sleep(150);
+        Expect(Sounds.Looping.Single() == "landing", "loops start, change level and fade out, muted");
+        Sounds = new Sounds(null, null) { Heard = name => _heard.Add(name) };     // the rest runs far too fast to play
     }
 
     void CheckStory()
