@@ -326,7 +326,7 @@ Made for this game with Astra, then reduced by `tools/reduce_art.py` to real gam
 
 ## 10. Sound
 
-Everything is original, made with OpenAI's Sound plugin, one sound at a time. One script then fetches, trims, levels and checks each file, and joins the ends of loops. Six sounds that the plugin didn't get right are built by the same script: the engines running down (from the drone itself), the smooth pump, the Lodger's hum, the air alarm, the tearing hull and the turning page. Codex then listens to every sound without knowing what it is for, and those that don't sound like what they are get remade. Claude can't hear, so you approve each sound by listening.
+Everything is original, made with OpenAI's Sound plugin, one sound at a time. One script then fetches, trims, levels and checks each file, and joins the ends of loops. Six sounds that the plugin didn't get right are built by the same script: the engines running down (from the drone itself), the smooth pump, the Lodger's hum, the air alarm, the tearing hull and the turning page. Codex then listens to every sound without knowing what it is for, and those that don't sound like what they are get remade. It also listens to mixes of whole stretches of the game (`tools/mix.py`), which is how the balance was set. Claude can't hear, so you approve each sound by listening.
 - **Ambience:** one loop per room, over an engine drone that rises and falls with the turns. When ARITHMETIC comes out, the drone stops for the first time. That silence is the biggest sound cue in the game.
 - **Music:** four short pieces: arrival, Tiller's theme, the letter, and the ending. Silence elsewhere.
 - **Key effects:** airlock, levers, horn, pump (rattling and humming), engraving, pages turning, the Lodger's hum.
@@ -405,9 +405,9 @@ The technical reviewer's own tests added window resizing with clean black border
 
 Each step ends with something that runs and can be checked.
 
-**Status, 29 December 2026:** steps 1 to 6 are built, and step 7 has all its sounds in the game. You have tried the Landing Hall in step 2 (walking, items, readable text). Fullscreen and audible sound still need you: `play.cmd` starts the game and `play.cmd check` opens the window, mouse and sound test.
+**Status, 29 December 2026:** every step is built. What is left needs you: play it, and try `play.cmd check` once for fullscreen, the mouse, sound you can hear, and pulling out your headphones. `play.cmd` starts the game.
 
-**Playtests, 29 December 2026.** Four agents played the whole game move by move without a window: a novice (180 moves, about 16 minutes, no help needed), an adventure veteran, a critic (7.5 out of 10, "9 within reach") and a tester (no crashes, no dead ends, 24 smaller faults). Their findings are worked into this version: clearer wrong-attempt replies, a new Lodger, two different answers from Tiller at the end, both endings restaged, and the faults fixed.
+**Playtests, 29 December 2026.** Four agents played the whole game move by move without a window: a novice (180 moves, about 16 minutes, no help needed), an adventure veteran, a critic and a tester (no crashes, no dead ends, 24 smaller faults). After the fixes the critic and the tester played it again. The critic's score went from 7.5 to 8.5 out of 10, and the tester found one small fault, now fixed. The critic's last advice, mostly to say less, is in this version too, and has not been played by an agent since.
 
 1. **Safe base.** Engine in the project, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
 2. **The riskiest part: the Landing Hall alone.** Teo walks, picks something up, speaks, and opens one carving. *You check:* that you like how she moves and can read the text. If not, the art method changes here.

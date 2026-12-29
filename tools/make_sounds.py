@@ -96,6 +96,17 @@ def fade_out(data, fade):
     data[-fade:] *= (np.cos(np.linspace(0, np.pi, fade)) / 2 + 0.5)[:, None]
 
 
+def tame(data, above):
+    """Turns a loop down for the moment a spike lasts, so that no single drip or clank stands out each time round."""
+    n, x = RATE // 100, np.abs(data).max(axis=1)
+    x = np.resize(x, -(-len(x) // n) * n).reshape(-1, n).max(axis=1)                      # loudest value in each hundredth of a second
+    x = np.max([np.roll(x, i) for i in range(-2, 5)], axis=0)
+    limit = np.sqrt((data ** 2).mean()) * 10 ** (above / 20)
+    gain = np.minimum(1, limit / np.maximum(x, 1e-9))
+    gain = np.mean([np.roll(gain, i) for i in range(-1, 2)], axis=0)
+    return data * np.interp(np.arange(len(data)) / n - 0.5, np.arange(len(gain)), gain)[:, None]
+
+
 def finish(name, s):
     data, rate = read(RAW / f"{name}.wav")
     data = resample(data, rate)
@@ -122,7 +133,7 @@ def finish(name, s):
             data = data[edge:-edge]
             up = np.sin(np.linspace(0, np.pi / 2, n))[:, None]
             head = data[:n] * up + data[-n:] * up[::-1]
-            data = np.concatenate([head, data[n:-n]])
+            data = tame(np.concatenate([head, data[n:-n]]), 15)
         else:
             fade_out(data, 6 * RATE)
         level = 10 ** (s["level"] / 20) / np.sqrt((data ** 2).mean())
