@@ -7,7 +7,7 @@ static class Program
 {
     static void Main(string[] args)
     {
-        if (args.Length == 2 && args[0] == "--headless") Files.Home = Path.GetFullPath(args[1]);
+        if (args.Length >= 2 && args[0] is "--headless" or "--play") Files.Home = Path.GetFullPath(args[1]);
         Files.StartLog();
         Logger.LogInfo = line => Files.Log("engine: " + line);
         Logger.LogWarn = line => Files.Log("engine warning: " + line);
@@ -15,6 +15,7 @@ static class Program
         try
         {
             if (args.Contains("--headless")) { Environment.ExitCode = new Headless().Run(); return; }
+            if (args.Contains("--play")) { Environment.ExitCode = new PlaySession(Files.Home).Run(args[2..]); return; }
             new App(app =>
                 args.Contains("check") ? new HardwareCheck(app) :
                 new TitleScreen(app, Book.Load(Files.Asset("story")))).Run();
@@ -23,7 +24,8 @@ static class Program
         {
             Files.Log(e.ToString());
             Environment.ExitCode = 1;
-            if (!args.Contains("--headless"))
+            if (args.Contains("--play")) Console.WriteLine("THE GAME CRASHED: " + e);
+            else if (!args.Contains("--headless"))
                 Game.ShowRuntimeError("Seventy-Three Hulls", $"The game had to stop.\n\n{e.Message}\n\nDetails are in {Path.Combine(Files.Home, "log.txt")}");
         }
     }

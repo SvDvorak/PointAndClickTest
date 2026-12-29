@@ -49,7 +49,14 @@ sealed class RoomScreen : IScreen
     public Room Room => _room;
     public Choices? Talking => _playing ? null : _choices;
     public string? Saying => _speech is { } s ? string.Join(' ', s.Lines) : null;
-    public (double X, double Y) TeoAt => (_teo.X, _teo.Y);
+
+    // What can be seen on the screen, in words.
+    public (string Who, string Text)? Speech => _speech is { } s
+        ? (s.Who == "teo" ? "Teo" : s.Who == "note" ? "Message" : _room.Id == "chamber" ? "Voice from the tank" : "Voice from the speaker", string.Join(' ', s.Lines)) : null;
+    public string Murmur => _murmurLeft > 0 && _page == null ? _murmur.Text : "";
+    public string Moving => _burn > 0 ? "The whole room lurches and the lights drop. Teo is thrown off balance" : _tremor > 0 ? "The room trembles and the light dips" : "";
+    public bool PageOpen => _page != null && _pageLeft <= 0;
+    public bool FullPicture => _book != null || _view != null || _pageLeft > 0;
 
     public RoomScreen(IHost host, Book book, Situation now)
     {
@@ -395,17 +402,23 @@ sealed class RoomScreen : IScreen
 
     Picture IconOf(Item item) => _icons[item.Icons.First(i => i.When.Holds(_shown)).Icon];
 
-    void DrawActionLine(Canvas canvas)
+    public string ActionLine { get
     {
+        if (_playing || _page != null || _choices != null) return "";
         var target = ItemAt(_x, _y)?.Name ?? SpotAt(_x, _y)?.Name;
         var held = _held == null ? null : _rules.Book.Items[_held].Name;
-        var line = (held, target) switch
+        return (held, target) switch
         {
             (null, null) => "",
             (null, { } t) => char.ToUpperInvariant(t[0]) + t[1..],
             ({ } h, null) => $"Use {h} on ...",
             ({ } h, { } t) => $"Use {h} on {t}",
         };
+    } }
+
+    void DrawActionLine(Canvas canvas)
+    {
+        var line = ActionLine;
         _host.Font.Draw(canvas, line, (Canvas.Width - _host.Font.Measure(line)) / 2, 144, Canvas.Colour("b9bbbf"));
     }
 
