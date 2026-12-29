@@ -99,7 +99,10 @@ def finish(name, s):
         on = np.flatnonzero(loud > loud.max() * 0.01)                  # 40 dB below the peak counts as silence
         if s["kind"] == "impact":
             on = on[on >= np.flatnonzero(loud > loud.max() * 0.15)[0]]
-        data = data[max(0, on[0] - 160): on[-1] + 1600]
+        end = on[-1] + 1600
+        if name == "sign":                                              # a loud tap follows the last stroke
+            end = min(end, on[0] + int(1.02 * RATE))
+        data = data[max(0, on[0] - 160): end]
         data = data * 10 ** (s["level"] / 20) / np.abs(data).max()
         fade = min(len(data) // 4, RATE // 12)
         data[-fade:] *= np.linspace(1, 0, fade)[:, None]
@@ -122,14 +125,36 @@ def finish(name, s):
     return f"{name:12} {s['kind']:6} {len(data) / RATE:5.1f} s  peak {db(np.abs(data).max()):6.1f} dB  average {db(np.sqrt((data ** 2).mean())):6.1f} dB" + (f"  step at the join {jump:.4f}" if s["kind"] == "loop" else "")
 
 
+def run_down(seconds):
+    """The drone the player has been hearing, slower and slower until the engines stand still."""
+    drone = read(OUT / "drone.wav")[0][:, 0]
+    t = np.linspace(0, 1, int(seconds * RATE))
+    speed = np.where(t < 0.08, 1, np.maximum(0.12, (1 - (t - 0.08) / 0.92) ** 1.5))
+    at = np.cumsum(speed) % (len(drone) - 1)
+    low = at.astype(int)
+    data = drone[low] * (1 - at % 1) + drone[low + 1] * (at % 1)
+    data *= np.minimum(1, (1 - t) * 1.9) ** 1.2
+    data[:64] *= np.linspace(0, 1, 64)
+    with wave.open(str(OUT / "stop.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
+    half = [db(np.sqrt((p ** 2).mean())) for p in np.array_split(data, 7)]
+    return "stop         made here, dB each second: " + " ".join(f"{v:.0f}" for v in half)
+
+
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     listed = sounds()
-    want = [] if "--finish" in sys.argv else [n for n in listed if not (RAW / f"{n}.wav").exists()] if "--all" in sys.argv else sys.argv[1:]
+    ask = [n for n in listed if listed[n]["kind"] != "made here"]
+    want = [] if "--finish" in sys.argv else [n for n in ask if not (RAW / f"{n}.wav").exists()] if "--all" in sys.argv else sys.argv[1:]
     groups = [want[i:i + PER_RUN] for i in range(0, len(want), PER_RUN)]
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for news in pool.map(lambda g: make(g, listed), groups):
             print("\n".join(news), flush=True)
-    for n in listed if "--finish" in sys.argv or "--all" in sys.argv else want:
+    for n in ask if "--finish" in sys.argv or "--all" in sys.argv else want:
         if (RAW / f"{n}.wav").exists():
             print(finish(n, listed[n]))
+    if "drone" in (ask if "--finish" in sys.argv or "--all" in sys.argv else want):
+        print(run_down(listed["stop"]["seconds"]))

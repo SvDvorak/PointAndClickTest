@@ -11,9 +11,8 @@ namespace Hulls;
 sealed class Sounds(AudioDevice? device, TitleStorage? storage)
 {
     readonly Dictionary<string, AudioBuffer?> _loaded = [];
-    readonly Dictionary<string, PersistentVoice> _loops = [];
+    readonly Dictionary<string, PersistentVoice> _loops = [], _tunes = [];
     readonly Dictionary<string, float> _wanted = [];
-    PersistentVoice? _music;
 
     /// <summary>Called with the name of every one-off sound and piece of music as it starts.</summary>
     public Action<string>? Heard;
@@ -73,14 +72,15 @@ sealed class Sounds(AudioDevice? device, TitleStorage? storage)
     public void Music(string? name, float fade = 3)
     {
         if (name == Tune) return;
-        _music?.SetVolume(0, fade, Straight);
-        (_music, Tune) = (null, name);
+        if (Tune != null && _tunes.TryGetValue(Tune, out var old)) old.SetVolume(0, fade, Straight);
+        Tune = name;
         if (name == null) return;
         Heard?.Invoke("music: " + name);
         if (device == null || Load(name) is not { } buffer) return;
-        _music = new PersistentVoice(device, buffer.Format);
-        _music.SetVolume(1);
-        _music.Submit(buffer);
-        _music.Play();
+        if (!_tunes.TryGetValue(name, out var voice)) _tunes[name] = voice = new PersistentVoice(device, buffer.Format);
+        voice.Stop();                   // from the beginning, even if it was still fading out
+        voice.SetVolume(1);
+        voice.Submit(buffer);
+        voice.Play();
     }
 }

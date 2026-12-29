@@ -158,7 +158,7 @@ Each room lists what must be visible at real game size, and one sign that people
 | Crew Hall | Grief | First look at the book. Teo: "Two hundred and twelve names. Every one says Lost." At TELL TIL she says nothing. |
 | Tiller's Chamber | Tense, then still | When ARITHMETIC comes out: five seconds with no text, sound or music. |
 | Bridge | Silence | No line on entry. The player finds the note alone. |
-| After the letter | Release, then quiet | Both lamps go out, and there is no music until the offer is carved. The last book entry stays up for ten seconds. The credits start in silence. |
+| After the letter | Release, then quiet | The letter has its own music, which starts as Tiller calls the first names. When it ends there is none until the offer is carved. The last book entry stays up for nine seconds, or until a click. The credits start in silence. |
 
 **Jokes allowed:** two each in the Landing Hall, Workshop and Crew Hall, one from Teo in Tiller's Chamber, none in the Garden and none from the Bridge onward.
 
@@ -252,7 +252,7 @@ pen on note, then pen on cup -> message carved, ARITHMETIC back (either order) -
 
 ## 8. Walkthrough, first click to ending
 
-1. **Landing Hall.** Quiet and dark. Teo: "Nobody aboard. Nothing running. Good." Then the engines fire and the lights drop. The cube is dull: it needs the station still for a minute.
+1. **Landing Hall.** Quiet and dark. Teo: "Seventy-three hulls, and thirty-one years without a word. Nobody aboard. Good." She has one notice to put up on the bridge. Then the engines fire and the lights drop. The cube is dull: it needs the station still for a minute.
 2. Look at the poster (gibberish) and the carving beside it (clear). Try the levers (nothing). Read the carvings below them.
 3. Take the battery from the cart and the cup from the bar. Climb to the **Workshop**.
 4. Take the pen and the tape. Put the battery in the pen. Read the carvings by the Kant counter and the tug hatch.

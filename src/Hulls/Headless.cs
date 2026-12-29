@@ -10,6 +10,7 @@ namespace Hulls;
 /// <summary>
 /// "--headless FOLDER": plays and checks the game without ever opening a window.
 /// The report (log.txt) and pictures go to the folder. The exit code is 1 if anything fails.
+/// "--headless FOLDER soak MINUTES" plays at normal speed instead, muted, and watches memory and speed.
 /// </summary>
 sealed class Headless : IHost
 {
@@ -44,6 +45,47 @@ sealed class Headless : IHost
         var silent = _heard.Select(n => n.Replace("music: ", "")).Where(n => !File.Exists(Files.Asset($"sounds/{n}.wav"))).Order().ToList();
         Files.Log($"     sounds asked for but not made yet: {(silent.Count == 0 ? "none" : string.Join(", ", silent))}");
         Files.Log($"{_passed} passed, {_failed} failed");
+        return _failed > 0 ? 1 : 0;
+    }
+
+    /// <summary>A long session at normal speed: real sound (muted), real drawing, random clicks through the whole game.</summary>
+    public int Soak(double minutes)
+    {
+        if (!SDL.SDL_Init(SDL.SDL_InitFlags.SDL_INIT_VIDEO)) { Expect(false, "graphics start: " + SDL.SDL_GetError()); return 1; }
+        using var storage = new TitleStorage(AppContext.BaseDirectory);
+        var display = new Display(Make<GraphicsDevice>(storage, ShaderFormat.SPIRV | ShaderFormat.DXIL | ShaderFormat.DXBC, false));
+        Sounds = new Sounds(Make<AudioDevice>(), new TitleStorage(AppContext.BaseDirectory));
+        Sounds.Volume(0);
+        var book = Book.Load(Files.Asset("story"));
+        var starts = new Check(book).Situations();
+        var random = new Random(73);
+        var self = System.Diagnostics.Process.GetCurrentProcess();
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(), work = new();
+        double worst = 0, total = 0, early = 0, last = 0;
+        long frames = 0, inSpan = 0;
+        for (var next = 30.0; clock.Elapsed.TotalMinutes < minutes; frames++)
+        {
+            if (frames % (60 * 45) == 0 || _screen is TitleScreen) _screen = new RoomScreen(this, book, Situation.FromJson(starts[random.Next(starts.Count)])!);
+            work.Restart();
+            var roll = random.Next(1000);
+            _screen!.Update(new Controls(random.Next(Canvas.Width), random.Next(Canvas.Height), roll < 25, roll is >= 25 and < 32, false, roll == 999 && random.Next(8) == 0));
+            _screen.Draw(_canvas);
+            var ms = work.Elapsed.TotalMilliseconds;
+            if (frames > 60) worst = Math.Max(worst, ms);
+            (total, inSpan) = (total + ms, inSpan + 1);
+            if (frames % 60 == 0) display.Render(_canvas, 1920, 1080);
+            if (clock.Elapsed.TotalSeconds > next)
+            {
+                self.Refresh();
+                last = self.PrivateMemorySize64 / 1e6;
+                if (early == 0 && next >= Math.Min(180, minutes * 20)) early = last;        // after everything has been loaded once
+                Files.Log($"     {next / 60:0.0} min  memory {last:0} MB  managed {GC.GetTotalMemory(false) / 1e6:0} MB  handles {self.HandleCount}  threads {self.Threads.Count}  frame {total / inSpan:0.00} ms, worst {worst:0.0} ms");
+                (total, inSpan, worst, next) = (0, 0, 0, next + 30);
+            }
+            var ahead = frames / 60.0 - clock.Elapsed.TotalSeconds;
+            if (ahead > 0.002) Thread.Sleep((int)(ahead * 1000));
+        }
+        Expect(last < early * 1.25 + 20, $"{minutes} minutes of play: memory went from {early:0} to {last:0} MB, {frames} frames");
         return _failed > 0 ? 1 : 0;
     }
 

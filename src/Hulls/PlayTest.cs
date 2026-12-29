@@ -167,7 +167,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
             With("pen", "strip");
             expect(!_game.Now.Facts.Contains("done"), "without ARITHMETIC the message is felt but not counted");
             Use("chamber_door");
+            if (pictures) Film = "letter";
             With("core", "empty_slot");
+            Film = null;
         }
         Reach("the letter arrives", "done", "message");
         expect(Lines[^1] == "I do not know what comes next.", "Tiller finishes both orders");

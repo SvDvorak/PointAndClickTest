@@ -307,6 +307,7 @@ sealed class RoomScreen : IScreen
             case "hush": _hush = step.Number; break;
             case "sound": _host.Sounds.Play(step.Words[0]); break;
             case "open":
+                if (_teo.Carving) _teo.Pose("back");        // done: she lowers the pen
                 _page = new CarvingPage(_rules.Book.Carvings[step.Words[0]]);
                 (_pageLeft, _pageTime) = (step.Words.Length > 1 ? Number(step.Words[1]) : 0, 0);
                 if (_rules.Book.Carvings[step.Words[0]].On is var on and not "metal") _host.Sounds.Play(on == "book" ? "page" : "paper");

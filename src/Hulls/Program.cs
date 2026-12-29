@@ -14,7 +14,11 @@ static class Program
         Logger.LogError = line => Files.Log("engine error: " + line);
         try
         {
-            if (args.Contains("--headless")) { Environment.ExitCode = new Headless().Run(); return; }
+            if (args.Contains("--headless"))
+            {
+                Environment.ExitCode = args.Length > 3 && args[2] == "soak" ? new Headless().Soak(double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture)) : new Headless().Run();
+                return;
+            }
             if (args.Contains("--play")) { Environment.ExitCode = new PlaySession(Files.Home).Run(args[2..]); return; }
             new App(app =>
                 args.Contains("check") ? new HardwareCheck(app) :
