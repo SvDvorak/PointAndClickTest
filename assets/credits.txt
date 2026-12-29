@@ -5,7 +5,7 @@ A game made for one machine.
 Story, words, code and small pictures
 Claude
 
-Room and character concepts, and sound
+Room and character concepts, music and sounds
 OpenAI, through Codex
 
 Engine

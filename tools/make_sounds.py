@@ -89,11 +89,20 @@ def resample(data, rate):
 db = lambda v: 20 * np.log10(max(v, 1e-9))
 
 
+SOFTER = {"hiss": 4000, "engrave": 4500, "sign": 4500}        # too sharp next to everything else: the highest pitch to keep
+
+
+def fade_out(data, fade):
+    data[-fade:] *= (np.cos(np.linspace(0, np.pi, fade)) / 2 + 0.5)[:, None]
+
+
 def finish(name, s):
     data, rate = read(RAW / f"{name}.wav")
     data = resample(data, rate)
     if s["kind"] != "music":
         data = data.mean(axis=1, keepdims=True)
+    if name in SOFTER:
+        data = filtered(data[:, 0], 40, SOFTER[name])[:, None]
     loud = np.abs(data).max(axis=1)
     if s["kind"] in ("effect", "impact"):
         on = np.flatnonzero(loud > loud.max() * 0.01)                  # 40 dB below the peak counts as silence
@@ -104,8 +113,8 @@ def finish(name, s):
             end = min(end, on[0] + int(1.02 * RATE))
         data = data[max(0, on[0] - 160): end]
         data = data * 10 ** (s["level"] / 20) / np.abs(data).max()
-        fade = min(len(data) // 4, RATE // 12)
-        data[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        tail = np.abs(data[-RATE // 10:]).max() / np.abs(data).max()     # a clip that is still going when it ends needs a longer goodbye
+        fade_out(data, int(len(data) * 0.4) if tail > 0.1 and len(data) > RATE else min(len(data) // 4, RATE // 12))
         data[:64] *= np.linspace(0, 1, 64)[:, None]
     else:
         if s["kind"] == "loop":
@@ -114,6 +123,8 @@ def finish(name, s):
             up = np.sin(np.linspace(0, np.pi / 2, n))[:, None]
             head = data[:n] * up + data[-n:] * up[::-1]
             data = np.concatenate([head, data[n:-n]])
+        else:
+            fade_out(data, 6 * RATE)
         level = 10 ** (s["level"] / 20) / np.sqrt((data ** 2).mean())
         data = data * min(level, 0.9 / np.abs(data).max())
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
