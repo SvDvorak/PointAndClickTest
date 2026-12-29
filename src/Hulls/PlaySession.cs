@@ -112,7 +112,7 @@ sealed class PlaySession(string folder) : IHost
                     if (_tell && (int)(full / 2.5) >= _scenes) { var name = $"{_move:000}-scene{++_scenes}.png"; Picture(name); Tell($"  [A full-screen scene is playing: {name}]"); }
                 }
                 quiet = game.Busy ? 0 : quiet + Frame;
-                if (game.PageOpen || game.Talking != null) return;
+                if (game.PageOpen || game.Talking != null && !game.Busy) return;
             }
             else quiet += Frame;
             Step(Rest);

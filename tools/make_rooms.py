@@ -23,6 +23,10 @@ def piece(im, name, box, keep=None):
 def landing(im):
     piece(im, "battery", (77, 91, 85, 101), lambda c: c in {"b07f22", "7d5518", "4a3214", "62564e", "45442c", "dcae4a"})
     piece(im, "cup", (200, 75, 206, 82), lambda c: c not in {"08080d", "1c1212", "35211b"})
+    cup = Image.open(PIECES / "cup.png").convert("RGBA")       # metal, like the one in the bar
+    greys = ["22222c", "4a4b55", "676973", "8b8d95", "b9bbbf"]
+    cup.putdata([q if not q[3] else c(greys[min(4, sum(q[:3]) // 135)]) for q in cup.get_flattened_data()])
+    cup.save(PIECES / "cup.png")
     im.paste((8, 8, 13), (77, 91, 85, 101))
     im.paste((28, 18, 18), (78, 99, 84, 101))
     im.paste(im.crop((208, 75, 214, 83)), (200, 75))
@@ -125,6 +129,13 @@ def crew(im):
                 continue
             break
     im.paste(clean)
+    # Right of the window the jet hid most of the wall, so repeat the clean wall from the window's other side.
+    for y in range(20, 67):
+        for x in range(238, 264):
+            grille = x < 257 and 23 < y < 45
+            if not grille and (x - 220) ** 2 + (y - 63) ** 2 >= 21 ** 2 and not (x > 261 and y > 42):
+                k = (x - 238) % 30
+                im.putpixel((x, y), im.getpixel((187 + (k if k < 15 else 29 - k), y)))
 
     def cross(d, p):
         for line in ([(2, 2), (26, 24)], [(26, 3), (3, 25)]):
@@ -149,7 +160,7 @@ def chamber(im):
     blue = hexes("2c62e0 9cc6ff 12307a b9bbbf d8c896 f4e8c4")
     calm = {"2c62e0": "22222c", "9cc6ff": "34353f", "12307a": "14141c"}
     amber = {"2c62e0": "a85a08", "9cc6ff": "f09a1c", "12307a": "4a3214", "b9bbbf": "ffd98a", "d8c896": "ffd98a", "f4e8c4": "ffd98a"}
-    box = (200, 28, 262, 124)
+    box = (194, 14, 280, 124)
     lit = im.crop(box).convert("RGBA")
     px = lit.load()
     lamp = Image.new("RGBA", lit.size, (0, 0, 0, 0))
@@ -157,11 +168,12 @@ def chamber(im):
     for y in range(lit.height):
         for x in range(lit.width):
             h = "%02x%02x%02x" % px[x, y][:3]
-            bulb = 18 <= x <= 30 and 8 <= y <= 26
+            near = 6 <= x < 68 and y >= 14                      # the part that is mirrored to the amber lamp
+            bulb = 24 <= x <= 36 and 22 <= y <= 40
             if h in calm or bulb and px[x, y][:3] in blue:
                 lamp.putpixel((x, y), px[x, y])
-                if x < 56:
-                    other.putpixel((x, y), c(amber.get(h, "f09a1c")))
+                if near and x < 62:
+                    other.putpixel((x - 6, y - 14), c(amber.get(h, "f09a1c")))
                 im.putpixel((box[0] + x, box[1] + y), tuple(bytes.fromhex(calm.get(h, "4a4b55"))))
     lamp.save(PIECES / "lamp_blue.png")
     other.save(PIECES / "lamp_amber.png")
@@ -194,17 +206,51 @@ def chamber(im):
 def bridge(im):
     new("message_carved", (80, 8), lambda d, p: scratches(d, 2, 1, [5, 3, 5, 2, 4, 3]))
     new("offer_carved", (44, 7), lambda d, p: scratches(d, 1, 0, [4, 3, 5]))
+    # The window on the way home: Titan is gone, and there is one small blue light ahead.
+    mask = Image.new("1", im.size, 0)
+    ImageDraw.Draw(mask).polygon([(212, 22), (232, 20), (282, 21), (306, 23), (315, 37), (317, 58), (302, 83), (196, 83), (187, 71)], fill=1)
+    titan, glass = hexes("35211b 4a3214 1c1212 55352a 08080d 6e1f28 8a3a20 3c1219"), Image.new("RGBA", im.size, (0, 0, 0, 0))
+    rnd = random.Random(212)
+    for y in range(im.height):
+        for x in range(im.width):
+            if mask.getpixel((x, y)) and im.getpixel((x, y)) in titan:
+                glass.putpixel((x, y), c(rnd.choice(["34353f", "4a4b55", "676973", "8b8d95"]) if rnd.random() < 0.012 else "08080d"))
+    box = glass.getbbox()
+    glass.crop(box).save(PIECES / "window_home.png")
+    print("window_home at", box[:2])
+
+    # Teo sits in the captain's chair with her back to us: this is what hides the rest of her.
+    front = im.crop((225, 85, 263, 132)).convert("RGBA")
+    front.putdata([q if i // 38 >= 9 or 10 <= i % 38 <= 26 else (0, 0, 0, 0) for i, q in enumerate(front.get_flattened_data())])
+    front.save(PIECES / "chair_front.png")
+
+    def earth(d, p):
+        d.ellipse((0, 0, 6, 6), fill=c("56647c"))
+        d.line([(2, 2), (4, 2)], fill=c("b9bbbf"))
+        d.point([(1, 3), (2, 4), (3, 4)], fill=c("3a5e20"))
+        d.line([(5, 1), (6, 4)], fill=c("22222c"))
+    new("earth", (7, 7), earth)
 
 
 def creature():
-    """The Lodger, from its approved concept at real size: wrapped round the pipe, and gliding."""
+    """The Lodger: wrapped round the pipe, gliding, and leaning down to someone."""
+    rust = {"35211b": "8a3a20", "1c1212": "55352a", "14141c": "35211b", "22222c": "35211b", "34353f": "55352a", "8a3a20": "c9824e", "62564e": "c9824e"}
     sheet = Image.open("docs/concepts/lodger.png").convert("RGB")
     sheet = sheet.resize((sheet.width // 4, sheet.height // 4), Image.NEAREST)
     back = sheet.getpixel((0, 0))
-    for name, box in {"lodger_wrapped": (9, 11, 29, 50), "lodger_hover": (89, 14, 141, 50)}.items():
-        p = sheet.crop(box).convert("RGBA")
-        p.putdata([(0, 0, 0, 0) if q[:3] == back else q for q in p.get_flattened_data()])
+    p = sheet.crop((9, 11, 29, 50)).convert("RGBA")
+    p.putdata([(0, 0, 0, 0) if q[:3] == back else c(rust.get("%02x%02x%02x" % q[:3], "%02x%02x%02x" % q[:3])) for q in p.get_flattened_data()])
+    p.crop(p.getbbox()).save(PIECES / "lodger_wrapped.png")
+
+    sheet = Image.open("docs/concepts/source/lodger-gliding.png").convert("RGB")
+    half = sheet.width // 2
+    for name, x in {"lodger_hover": 0, "lodger_lean": half}.items():
+        p = sheet.crop((x, 0, x + half, sheet.height)).convert("RGBA")
+        p.putdata([(0, 0, 0, 0) if q[1] > 150 and q[0] < 120 else q for q in p.get_flattened_data()])
         p = p.crop(p.getbbox())
+        p = p.convert("RGBa").resize((52, round(p.height * 52 / p.width)), Image.BOX).convert("RGBA")
+        ramp = [(80, "35211b"), (118, "55352a"), (172, "8a3a20"), (999, "c9824e")]
+        p.putdata([c(next(h for top, h in ramp if q[0] * 0.5 + q[1] < top)) if q[3] > 110 else (0, 0, 0, 0) for q in p.get_flattened_data()])
         p.save(PIECES / f"{name}.png")
         print(name, p.size)
 

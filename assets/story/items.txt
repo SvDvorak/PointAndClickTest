@@ -1,8 +1,7 @@
-# Everything Teo can carry, in the order it is shown. She has an item while the fact with its name is true.
+# Everything Teo can carry. It is shown in the order she picked it up. She has an item while the fact with its name is true.
 
 item cube "return cube"
-  icon cube_lit if core
-  icon cube_lit if done
+  icon cube_lit if core|done
   icon cube
 item notice "scrap notice"
   icon notice
@@ -22,6 +21,8 @@ item core "ARITHMETIC"
 
 look cube if !first_burn
   teo: My way home. One press.
+with battery on cube
+  teo: Wrong shape. And it isn't flat. It's waiting.
 look cube if core
   teo: It's lit. One press and I'm home.
 look cube if done
@@ -30,17 +31,33 @@ look cube
   teo: It's gone dull. It wants the station still for a whole minute.
 use cube if !first_burn
   teo: Not until the notice is up.
-use cube if core
+use cube if core !~pressed
+  set ~pressed
+  pose cube
+  wait 1.5
+  teo: One press.
+  wait 1.5
   teo: In a minute.
+use cube if core
+  pose cube
+  wait 1.5
+  teo: It'd go back to waiting. And I'd know.
 use cube if done
   teo: In a minute.
 use cube
   teo: Nothing. Not while the floor keeps moving.
 
 look notice if done
+  open notice
   teo: One sheet of paper. It nearly worked.
 look notice
-  teo: The scrap notice. One sheet of paper, and this place is gone.
+  open notice
+  teo: One sheet of paper, and this place is gone.
+carving notice paper
+  ink: Long Accord. Seventy-three hulls.
+  ink: Silent for thirty-one years.
+  ink: Status: empty. To be scrapped.
+  ink: T. Marsh.
 look battery
   teo: A square cell. Still holds a charge.
 look cup if note_read
@@ -48,11 +65,11 @@ look cup if note_read
 look cup if soil
   teo: Full of dead soil.
 look cup
-  teo: A plain metal cup. Clean.
+  teo: A plain metal cup. The one thing here nobody's scratched anything into.
 look pen if pen_on
   teo: An engraving pen. Whatever I trace, it cuts into metal.
 look pen
-  teo: Dead. It takes a square cell, like the ones in cleaning carts.
+  teo: Dead. It takes a square cell.
 look tape
   teo: Sealing tape. Plenty left.
 look core
@@ -69,24 +86,35 @@ with pen on battery
 
 with pen on cup if !pen_on
   teo: The pen's dead. It takes a square cell.
+with pen on cup if @bridge !note_read !~saw_note
+  set ~saw_note note_read
+  walk 163 120
+  pose back
+  wait 0.6
+  open note_print
+  teo: I can't read it. I can copy it.
+  do copy_note
 with pen on cup if @bridge !note_read
   set note_read
-  pose back
-  wait 1.2
+  walk 163 120
+  do copy_note
+scene copy_note
+  pose carve
+  wait 2.6
   now
   open cup_note
-  wait 0.8
+  pose front
+  wait 2.6
+  teo: Thirty-one years.
+  wait 1.2
 with pen on cup if note_read
   teo: It says all it needs to.
 with pen on cup
   teo: I've got nothing to write on it.
 with cup on pen if @bridge pen_on !note_read
   set note_read
-  pose back
-  wait 1.2
-  now
-  open cup_note
-  wait 0.8
+  walk 163 120
+  do copy_note
 with pen on notice
   teo: It doesn't need to be any more final.
 with pen on cube
@@ -96,8 +124,10 @@ with tape on cube
 
 with cube on *
   teo: It only goes one place.
-with notice on * if message
+with notice on * if note_read
   teo: No. Not any more.
+with notice on * if @bridge
+  teo: Not till I know who's been here.
 with notice on *
   teo: That goes up on the bridge. Last thing I do here.
 with battery on *
@@ -107,7 +137,7 @@ with cup on *
 with pen on * if !pen_on
   teo: The pen's dead. It takes a square cell, like the ones in cleaning carts.
 with pen on *
-  teo: There's nothing there to copy.
+  teo: I've nothing to add there.
 with pen on *
   teo: No reason to mark that.
 with tape on *
@@ -129,9 +159,19 @@ carving cup_note
 look friend
   teo: Flat as a leaf, with nine ribbons and no face. It's humming.
 use friend if @bridge
+  near
+  wait 1.6
+  pose reach
+  wait 1
   teo: It's warm. It leans.
+  away
 use friend
+  near
+  wait 1.6
+  pose reach
+  wait 1
   teo: It leans on my hand. It's warm.
+  away
 with tape on friend
   teo: No.
 with cup on friend

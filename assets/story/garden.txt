@@ -4,19 +4,23 @@ room garden "Garden"
   picture garden
   floor 12 118 308 152
   start 40 124 right from landing
-  start 40 124 right from garden
+  start 16 124 right from garden
   start 280 124 left from crew
   start 40 124 right
 
 piece pan_full 134 60 if calm
 piece lodger_wrapped 211 62 if !calm
-piece lodger_hover 232 26 if calm
+piece lodger_hover 228 24 floats if calm
+loop garden 1
+loop pump_rattle 0.8 if !calm
+loop pump_hum 1 if calm
+loop lodger_hum 0.5 if calm
 
 spot lodger "orange creature" if !calm
   area 211 60 233 110
   stand 206 122 right
 spot friend "orange creature" if calm
-  area 232 26 282 59
+  area 228 24 280 59
   stand 250 122 back
 spot switch "red switch"
   area 164 95 176 110
@@ -39,6 +43,9 @@ spot garden_carving "low carving"
 spot grille "speaker"
   area 104 61 121 78
   stand 112 120 back
+spot garden_lamp "dead lamp"
+  area 248 73 262 86
+  stand 254 120 back
 spot near_door "near door"
   area 2 59 44 116
   stand 30 120 left
@@ -68,6 +75,8 @@ use lodger
   teo: It pulled away. It's more scared than I am.
 with tape on lodger
   teo: No.
+with cup on lodger
+  teo: It isn't thirsty. It's frightened.
 look switch
   teo: On. A big red switch, so nobody misses it.
 use switch if calm
@@ -75,8 +84,12 @@ use switch if calm
 use switch
   pose back
   wait 0.5
+  sound lever_dead
+  wait 0.3
+  sound alarm
   tremor 2
-  teo: Off sets off the air alarm. And the thing on the pipe hates that worse. Back on.
+  wait 1.4
+  teo: Air alarm. And it's shaking harder. Back on.
 look empty_pan
   teo: Two pans of soil and one with nothing in it. Every time the empty one comes round: bang.
 use empty_pan
@@ -86,23 +99,29 @@ look full_pan
 with cup on empty_pan if soil
   set calm
   clear soil
+  do calm
+scene calm
   pose reach
-  wait 0.6
+  sound pour
+  wait 0.9
   now
-  wait 0.6
+  sound uncurl
+  wait 2.2
   teo: There. Listen to that.
+  near
+  wait 3
+  away
+  wait 1
 with cup on wheel if soil
   set calm
   clear soil
-  pose reach
-  wait 0.6
-  now
-  wait 0.6
-  teo: There. Listen to that.
+  do calm
 with cup on pump if soil
   teo: Not in the works. In the pan.
 with cup on empty_pan
-  teo: The cup's empty.
+  teo: An empty cup won't balance it.
+with cup on wheel if !calm
+  teo: An empty cup won't balance it.
 look soil_tray
   open tray
   teo: Nothing came up.
@@ -110,6 +129,8 @@ carving tray
   neat: Please take care of these, our youngest generation.
 use soil_tray
   teo: It'd run through my fingers. I need something to carry it in.
+with cup on racks
+  teo: I'm not picking those.
 with cup on soil_tray if soil
   teo: It's full.
 with cup on soil_tray if calm
@@ -117,9 +138,12 @@ with cup on soil_tray if calm
 with cup on soil_tray
   set soil
   pose crouch
-  wait 0.5
+  sound soil
+  wait 0.9
   now
   teo: Nothing left alive in this one.
+look racks if done
+  teo: Somebody left these growing for whoever came next. That'd be me.
 look racks
   teo: Mushrooms. Some have rotted down and grown up through themselves.
 look garden_carving
@@ -140,14 +164,27 @@ use far_door if calm
 use far_door if !~loop1
   set ~loop1
   go garden
+  dark 0.5
+  wait 0.9
+  arrive
+  walk 72 124
+  wait 1
 use far_door if !~loop2
   set ~loop2
   go garden
+  dark 0.5
+  wait 0.9
   arrive
+  walk 72 124
   wait 0.8
   teo: No.
 use far_door
   go garden
+  dark 0.4
+  arrive
+  walk 72 124
+look garden_lamp
+  teo: Dead. Hung low, so somebody small could reach it.
 look pump
   teo: It moves the air for the whole station. It's still going. It shouldn't be.
 look wheel if calm

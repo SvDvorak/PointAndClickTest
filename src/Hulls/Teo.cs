@@ -16,6 +16,7 @@ sealed class Teo
     public bool FacingLeft;
     public bool Walking { get; private set; }
     public bool Talking;
+    public bool Down => _pose == "fall";    // on the floor, until a scene lets her get up
     public Action? Stepped;             // each time a foot comes down
     public int HeadTop => (int)Y - 49;
 

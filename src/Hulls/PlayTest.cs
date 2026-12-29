@@ -11,7 +11,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
     public int Clicks { get; private set; }
     public double Seconds { get; private set; }
     public readonly List<string> Lines = [];
-    public bool Film;                   // take a picture every three seconds
+    public string? Film;                // take a picture every three seconds, under this name
     int _frames;
 
     void Step(Controls c)
@@ -31,7 +31,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
             if (shown() is not RoomScreen) return;      // the credits
             if (!_game.Busy && !_game.Waiting) return;
             var click = _game.Waiting && i % 30 == 29;
-            if (Film && i % 180 == 60) shot($"film-{_frames++:00}", _game);
+            if (Film != null && i % 180 == 60) shot($"film-{Film}-{_frames++:00}", _game);
             if (click && picture != null) { shot(picture, _game); picture = null; }
             Step(click ? Idle with { Click = true } : Idle);
         }
@@ -115,6 +115,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         Look("book", P("book-lost"));
         Look("tell_til");
         Use("book");
+        Choose("Sign it.");
         With("tape", "crew_window");
         Reach("signing, then taping, makes Teo an engineer", "engineer");
         if (pictures) Room("crew-after");
@@ -137,9 +138,9 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         Choose("That's all.");
         With("pen", "core_labels", P("core-labels"));
         Use("named_loyalty");
-        Choose("Give me LOYALTY.");
+        Choose("Give me LOYALTY.", P("loyalty"));
         Choose("Never mind.");
-        Use("named_arithmetic");
+        Choose("ARITHMETIC.");
         Choose("Give me ARITHMETIC.");
         Reach("without ARITHMETIC the station is still and the bridge opens", "core", "bridge_open");
         if (pictures) Room("chamber-still");
@@ -169,7 +170,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
             With("core", "empty_slot");
         }
         Reach("the letter arrives", "done", "message");
-        expect(Lines[^1] == "Then both orders are finished. I do not know what comes next.", "Tiller finishes both orders");
+        expect(Lines[^1] == "I do not know what comes next.", "Tiller finishes both orders");
         if (!coreFirst)
         {
             if (pictures) Room("chamber-after");
@@ -185,7 +186,7 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
         }
         With("pen", "message_spot");
         if (pictures) shot("offer", _game);
-        Film = pictures;
+        if (!coreFirst) Film = ending.StartsWith("COME") ? "home" : "find";
         Choose(ending, P("ending"));
         expect(shown() is CreditsScreen, $"{ending} plays through to the credits");
     }
@@ -234,6 +235,12 @@ sealed class PlayTest(IHost host, Func<IScreen?> shown, Action<bool, string> exp
             .Concat(_book.Rooms.Values.SelectMany(r => r.Pieces).Select(p => $"pieces/{p.Picture}.png"))
             .Distinct().Where(f => !File.Exists(Files.Asset(f))).ToList();
         expect(missing.Count == 0, "every picture exists " + string.Join(" ", missing));
+        var steps = _book.Rules.SelectMany(r => r.Steps).ToList();
+        var silent = steps.Where(s => s.Do is "sound" or "music" && s.Text != "none").Select(s => s.Text).Concat(_book.Loops.Concat(_book.Rooms.Values.SelectMany(r => r.Loops)).Select(l => l.Sound))
+            .Distinct().Where(n => !File.Exists(Files.Asset($"sounds/{n}.wav"))).ToList();
+        expect(silent.Count == 0, "every sound in the story exists " + string.Join(" ", silent));
+        var teo = new Teo();
+        foreach (var s in steps.Where(s => s.Do == "pose")) teo.Pose(s.Text);       // throws if there is no such pose
         expect(_book.Rules.SelectMany(r => r.Steps).Where(s => s.Do == "view" && s.Text != "none").All(s => Outside.States.Contains(s.Text)), "every outside view exists");
         var icons = Icons.Load();
         expect(_book.Items.Values.SelectMany(i => i.Icons).All(i => icons.ContainsKey(i.Icon)), "every item has its icon");

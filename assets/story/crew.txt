@@ -10,11 +10,14 @@ piece vapour 222 26 if !taped
 piece tape_cross 206 50 if taped
 piece hatch_open 270 51 if engineer
 piece told 243 85 if told
-piece lodger_hover 136 2 if calm
+piece lodger_hover 5 4 floats if calm
+loop crew 1
+loop hiss 1 if !taped
+loop lodger_hum 0.5 if calm
 
 spot friend "orange creature"
-  area 136 2 160 30
-  stand 150 122 back
+  area 5 4 57 39
+  stand 40 122 back
 spot bunk_left "carved bunk"
   area 66 41 95 66
   stand 82 120 back
@@ -69,13 +72,17 @@ look bunk_right
   open bunk_signing
 carving bunk_signing
   neat: I cooked one supper, and the book wrote Cook. I had not been anything for some time. Bettany.
-  scratched: Six weeks of dishes BEFORE I signed. Book still says Visitor. Sign first, or you were never here. Osk.
+  scratched: Six weeks of dishes BEFORE I signed. Book said Visitor. So I washed them all AGAIN. Sign first, or you were never here. Osk.
 look low_bunk
   open pim_ship
 carving pim_ship
   child: It did the whole ship once. Everyone was cross but it was HAPPY. Pim
+look boot if done
+  teo: One boot. They'll have found that foot a new pair by now.
 look boot
-  teo: One boot. They left in a hurry, then.
+  teo: One boot. Somebody left without it.
+look bunks if done
+  teo: Blankets on the floor, and one bed made. That one's Bettany's.
 look bunks
   teo: Blankets on the floor. And one bed made, corners and all.
 
@@ -91,13 +98,24 @@ look book if !~lost
   teo: Two hundred and twelve names. Every one says Lost.
 look book
   open book_lost
-use book if !signed
-  set signed
+use book if !signed ~lost
   pose back
-  wait 0.8
+  teo: There's a pen on a string.
+  talk book
+topic book sign "Sign it."
+  set signed
+  sound sign
+  wait 1.8
   now
   open book_visitor
   teo: Visitor. I fixed your bloody pump.
+  leave
+topic book not_yet "Not yet."
+  leave
+with cup on book if note_read
+  teo: They'd want this in here. But it isn't the book that needs telling.
+with cup on book
+  teo: That's the one clean page on this station.
 with pen on book
   teo: It's paper. There's a pen on a string for that.
 carving book_lost book
@@ -123,42 +141,64 @@ carving book_ashore book
 look crew_window
   teo: Cracked right across. That hiss is the air going out.
 use crew_window
-  teo: My hand won't seal it. It needs tape.
+  teo: I can feel it pulling.
+with cup on crew_window
+  teo: It'd cover it. It wouldn't seal it.
 with tape on crew_window if signed
   set taped engineer
-  pose back
-  wait 0.8
-  now
-  wait 0.8
-  open book_engineer
-  teo: Behind me, the hatch unlocked itself.
+  do tape
+  show taped
+  wait 1.8
+  do engineer
+  teo: That was the hatch.
 with tape on crew_window
   set taped
-  pose back
-  wait 0.8
+  do tape
   now
+  wait 0.8
   teo: That'll hold.
+scene tape
+  pose back
+  sound tape
+  wait 1.5
+  sound seal
+scene engineer
+  sound sign
+  wait 0.8
+  face left
+  teo: Something's writing.
+  walk 168 121
+  pose back
+  open book_engineer
+  now
+  sound unlock
+  wait 1
+  face right
+look taped_window if signed !engineer
+  teo: It's holding. But I did that before I signed.
 look taped_window
   teo: It's holding.
 use taped_window if signed !engineer
   set engineer
-  pose back
-  wait 1
+  do tape
+  wait 1.6
+  do engineer
   teo: Same tape. Same hole. Now it counts.
-  now
-  open book_engineer
 with tape on taped_window if signed !engineer
   set engineer
-  pose back
-  wait 1
+  do tape
+  wait 1.6
+  do engineer
   teo: Same tape. Same hole. Now it counts.
-  now
-  open book_engineer
 use taped_window
   teo: It's holding.
 
 look tell_til if told
   open tell_told
+look tell_til if note_read
+  set ~til
+  open tell_til
+  teo: The pen died halfway through the name. So they used paper.
 look tell_til
   set ~til
   open tell_til
@@ -171,12 +211,12 @@ with pen on tell_til if told
   teo: It's finished.
 with pen on tell_til if done pen_on
   set told
-  pose back
-  wait 1.2
+  pose carve
+  wait 1.6
   now
   open tell_told
 with pen on tell_til if note_read
-  teo: There's no room here for all of it.
+  teo: It'd feel it here. But it only takes orders from that wall on the bridge.
 with pen on tell_til if pen_on
   teo: Tell it what?
 
@@ -189,6 +229,7 @@ look far_hatch if engineer
 look far_hatch
   teo: A carved plate. CREW ONLY.
 use far_hatch if engineer
+  sound hatch
   go chamber
 use far_hatch if signed
   teo: The book says Visitor. So the hatch says no.

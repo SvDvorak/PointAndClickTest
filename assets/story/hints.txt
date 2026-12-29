@@ -1,7 +1,7 @@
 # Every speaker gives hints for whatever is next. It sounds like an announcement until Teo has met Tiller.
 
 look grille if met
-  teo: Tiller's voice comes out of these. It was Tiller all along.
+  teo: Same voice. Every room.
 look grille
   teo: A speaker. It's still warm.
 use grille if !first_burn
@@ -33,8 +33,12 @@ use grille if !engineer !~h31
 use grille if !engineer !~h32
   set ~h32
   grille: Crew are recorded for work done after signing.
-use grille if !engineer
+use grille if !signed
   grille: Please sign the book. Then please repair the window.
+use grille if !taped
+  grille: Please repair the window.
+use grille if !engineer
+  grille: The window was repaired before the book was signed. Please repair it again.
 use grille if !met
   grille: The forward hatch is unlocked. Please come in.
 
@@ -44,26 +48,28 @@ use grille if !bridge_open !~h41
 use grille if !bridge_open !~h42
   set ~h42
   tiller: I count the turns. If I could not count, there would be no turns.
+use grille if !cores_carved
+  teo: Four cores, and labels it can't read. I can cut it some that it can.
 use grille if !bridge_open
-  tiller: Please copy the core labels. Then ask me for ARITHMETIC.
+  tiller: If you ask me for ARITHMETIC, I will let it go.
 
-use grille if !message !~h51
+use grille if !note_read !~h51
   set ~h51
   tiller: I feel two orders on that wall, and then nothing. Is there something there?
-use grille if !message !~h52
+use grille if !note_read !~h52
   set ~h52
   tiller: What is it made of?
+use grille if !note_read
+  teo: If I copied that note onto something metal, I'd know what it says.
 use grille if !message !~h53
   set ~h53
   tiller: Whatever it says, put it where I can feel it.
-use grille if !note_read
-  teo: Copy the note onto something metal. Then I'll know what it says.
 use grille if !message
-  teo: Cut it into the wall, between the orders. That's where it'll feel it.
+  teo: Between the two orders. It'd feel it there.
 use grille if core !~h61
   set ~h61
   tiller: I can feel it. I cannot tell how much it is.
 use grille if core
   tiller: I think I need my arithmetic for this.
 use grille
-  tiller: There is still bare metal on that wall.
+  tiller: There is still room on that wall.

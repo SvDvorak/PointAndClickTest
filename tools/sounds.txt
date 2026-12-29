@@ -39,17 +39,16 @@ soil | effect | 1.6 | -14 | Dry earth scooped up with a metal cup. Close.
 pour | effect | 2 | -13 | A cupful of dry earth tipped into a hollow metal pan. Close.
 uncurl | effect | 3.5 | -12 | A large, soft, leathery creature slowly unwraps itself from a metal pipe and drifts into the air, letting out one low, relieved, humming breath. Gentle, not a monster.
 alarm | effect | 2.5 | -9 | A weak old air alarm in a damp metal room: three flat, tired, rasping electric tones, then it cuts off.
-sign | effect | 1.8 | -15 | A pen writing a short signature on thick old paper. Close and quiet.
+sign | effect | 1.8 | -13 | A pen writing a short signature on thick old paper. Close and quiet.
 page | effect | 1.2 | -14 | One large, thick, old paper page turned slowly. Close.
-pages | effect | 9.5 | -8 | The pages of one large old book turning by themselves: a few slowly, then faster and faster until they are a rushing flutter, then the last page falls and everything is still.
 tape | effect | 2 | -13 | A long strip of strong sealing tape pulled off its roll, torn, and pressed flat with a palm.
 seal | effect | 1.5 | -13 | A thin hiss of escaping air chokes off and stops as it is covered.
 relay | impact | 1 | -14 | One heavy old electrical relay switches over: a solid clunk and a lamp starting to buzz.
 core_out | effect | 3 | -9 | A glass cylinder is unlocked and lifted from an old machine: a soft pneumatic release, a slide of glass on metal, and the machine's hum winding down to nothing.
 core_in | effect | 2.6 | -9 | A glass cylinder is pushed back into an old machine: a slide of glass on metal, a firm click, and a low hum winding up again.
-stop | effect | 6 | -7 | A gigantic ship's engines shut down for good, heard from inside the hull: the deep drone sinks slowly lower and lower, the metal settles with a few long creaks, and then there is nothing at all.
+stop | effect | 6 | -14 | A gigantic ship's engines shut down for good, heard from inside the hull: the deep drone sinks slowly lower and lower, the metal settles with a few long creaks, and then there is nothing at all.
 name | effect | 1.6 | -20 | One low, dull, worn announcement tone from a broken old loudspeaker in an empty hall: a single muffled, slightly flat note, like a tired dinner gong far away, with faint crackle. Lonely and cold, not bright, not playful, not magical.
 paper | effect | 1 | -16 | A stiff sheet of old paper touched and unfolded once. Close.
-cube | effect | 3 | -10 | A small device in the hand wakes up: one clear, cold, rising electric tone, steady and clean, with a slight tremble at the end.
+cube | effect | 3 | -17 | A small device in the hand wakes up: one clear, cold, rising electric tone, steady and clean, with a slight tremble at the end.
 fold | effect | 4.5 | -6 | Space itself folding shut once: a vast, deep, soft inward rush like a breath drawn in by something enormous, bending in pitch, then a muffled closing thud and silence.
 burn_home | effect | 9 | -5 | A gigantic old ship's engines light once, evenly and calmly, and settle into one steady, warm, powerful burn, heard from inside the hull. Nothing shakes, nothing rattles.

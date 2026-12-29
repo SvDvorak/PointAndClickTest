@@ -6,13 +6,23 @@ namespace Hulls.Story;
 /// Facts that must be true, or with "!" in front, must not be. "@garden" means Teo is in the garden.
 /// Facts starting with "~" only remember what has been said and never decide a puzzle.
 /// Facts starting with "#" belong to the picture, such as which lamp is lit.
+/// "core|done" is met if either of them is.
 /// </summary>
 public sealed record Condition(IReadOnlyList<string> Needs)
 {
+    readonly string[][] _needs = [.. Needs.Select(n => n.Split('|'))];
     public static readonly Condition Always = new([]);
-    public bool Holds(IReadOnlySet<string> facts) => Needs.All(n => n[0] == '!' ? !facts.Contains(n[1..]) : facts.Contains(n));
-    public bool Minor => Needs.Any(n => n.TrimStart('!')[0] == '~');
-    public Condition WithoutMinor => Minor ? new([.. Needs.Where(n => n.TrimStart('!')[0] != '~')]) : this;
+    public bool Holds(IReadOnlySet<string> facts)
+    {
+        foreach (var any in _needs)
+            if (!any.Any(n => n[0] == '!' ? !facts.Contains(n[1..]) : facts.Contains(n))) return false;
+        return true;
+    }
+    static bool IsMinor(string need) => need.Split('|').Any(n => n.TrimStart('!')[0] == '~');
+    public bool Minor => Needs.Any(IsMinor);
+    public Condition WithoutMinor => Minor ? new([.. Needs.Where(n => !IsMinor(n))]) : this;
+    /// <summary>Every fact mentioned, without its "!".</summary>
+    public IEnumerable<string> Facts => _needs.SelectMany(n => n).Select(n => n.TrimStart('!'));
 }
 
 /// <summary>One step of a scene: what to do, and the rest of the line.</summary>
@@ -32,8 +42,8 @@ public sealed class Spot
     public bool Contains(int x, int y) => x >= Left && x < Right && y >= Top && y < Bottom;
 }
 
-/// <summary>A picture laid over the room while its condition holds.</summary>
-public sealed record Piece(string Picture, int X, int Y, Condition When);
+/// <summary>A picture laid over the room while its condition holds. Layer "front" is drawn over Teo. One that "floats" drifts gently and can come to her.</summary>
+public sealed record Piece(string Picture, int X, int Y, string Layer, Condition When);
 
 /// <summary>A sound that goes on for as long as its condition holds. Level 1 is as loud as the file.</summary>
 public sealed record Loop(string Sound, float Level, Condition When);
@@ -77,7 +87,7 @@ public sealed record Carving(string Id, string On, List<(string Hand, string Tex
 /// <summary>Everything read from the story files.</summary>
 public sealed class Book
 {
-    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "tremor", "swap", "murmur", "arrive", "talk", "leave", "end", "view", "dark", "light", "stand", "pages", "do", "music", "hush"];
+    static readonly HashSet<string> StepWords = ["wait", "pose", "face", "walk", "now", "sound", "open", "burn", "tremor", "swap", "murmur", "arrive", "talk", "leave", "end", "view", "dark", "light", "stand", "pages", "do", "music", "hush", "show", "hide", "near", "away"];
     static readonly HashSet<string> Speakers = ["teo", "tiller", "grille", "note"];
 
     public readonly Dictionary<string, Room> Rooms = [];
@@ -140,7 +150,8 @@ public sealed class Book
                 (room ?? throw new FormatException("a spot needs a room")).Spots.Add(spot);
                 return spot;
             case "piece":
-                var piece = new Piece(w[1], int.Parse(w[2]), int.Parse(w[3]), when);
+                var piece = new Piece(w[1], int.Parse(w[2]), int.Parse(w[3]), w.Length > 4 ? w[4] : "", when);
+                if (piece.Layer is not ("" or "front" or "floats")) throw new FormatException("a piece can be front or floats");
                 (room ?? throw new FormatException("a piece needs a room")).Pieces.Add(piece);
                 return piece;
             case "item":

@@ -61,15 +61,15 @@ Two lamps in Tiller's chamber show whose turn it is: amber for WAIT, blue for CA
 
 > **Tiller:** Good evening. You are in danger, and I am the cause. I am sorry.
 > **Teo:** Can you stop?
-> **Tiller:** Yes. Every four minutes. Then it is the other captain's turn, and I must start again.
+> **Tiller:** Yes. When each turn is over. Then it is the other captain's turn, and I must start again.
 
 > **Teo:** What did you do, before me?
 > **Tiller:** There was no one to carry, so I waited. Each evening I called the names. I left a gap after each one.
 > **Teo:** So I set you off. Shit.
-> **Tiller:** For thirty-one years I had no one to help. Now I have you, and the helping may kill you.
+> **Tiller:** For thirty-one years I had no one to help. I am out of practice.
 
 > **Teo:** They're safe. All of them. They left you a note.
-> **Tiller:** I have wanted that to be true for thirty-one years. That is why I am not allowed to take anyone's word for it.
+> **Tiller:** I have wanted that to be true for longer than I can count. That is why I am not allowed to take anyone's word for it.
 
 > **Tiller:** What did they write it in?
 > **Teo:** Ink.
@@ -122,7 +122,7 @@ The first half is taught in Puzzle 1. The second half is never stated outright. 
 ### Hints
 Every room has a speaker grille that gives three hints per puzzle, from a nudge to a plain answer. At first it sounds like a flat automatic announcement: "Corridor power is off. The switches are not marked." Later the player realises it was Tiller all along.
 
-In the finale Tiller doesn't know the answer, so its hints are honest questions: "I feel two orders on that wall, and then nothing. Is there something there?", then "What is it made of?", then "Whatever it says, put it where I can feel it." If the player is still stuck, Teo thinks the answer aloud.
+In the finale Tiller doesn't know the answer, so its hints are honest questions: "I feel two orders on that wall, and then nothing. Is there something there?", then "What is it made of?", then "Whatever it says, put it where I can feel it." If the player is still stuck, Teo thinks the answer aloud. Hints follow what has actually been done: taping the window before signing, for example, has its own.
 
 ## 5. Rooms
 
@@ -169,40 +169,40 @@ Each room lists what must be visible at real game size, and one sign that people
 A puzzle here means an obstacle that needs one idea worked out from clues, then two to four actions.
 
 ### Puzzle 1: The labels (Landing Hall and Workshop, about 4 minutes)
-- **Obstacle:** the corridor doors have no power. The three levers have printed labels in an unknown script, and pulling any of them only clicks. Teo: "Loose contact, probably."
+- **Obstacle:** the corridor doors have no power. The three levers have printed labels in an unknown script, and pulling any of them only clicks. Teo: "Nothing. And I've no idea which one I pulled."
 - **Clues:** the poster is gibberish while the carving beside it is clear. The three carvings below the levers.
 - **Idea:** copy the print as a carving.
 - **Actions:** take the battery from the cart and put it in the engraving pen. Use the pen on the labels, which carves all three into the panel: VENT, CORRIDORS, HORN. Pull CORRIDORS.
 - **Why it works:** Tiller routes the power, and now it can read which lever is which. Nobody says so yet.
-- **Wrong attempts:** VENT gives a gust and a slammed shutter. HORN is very loud, and somewhere close by something large moves. Battery on the door: "It's fed from that lever panel." Pen on the scrap notice: "It doesn't need to be any more final." The pen without its battery: "Dead. Takes a square cell, like the ones in cleaning carts."
+- **Wrong attempts:** VENT gives a gust and a slammed shutter. HORN is very loud, and somewhere close by something large moves. Battery on the door: "It's fed from that lever panel." Pen on the scrap notice: "It doesn't need to be any more final." The pen without its battery, on anything: "The pen's dead. It takes a square cell, like the ones in cleaning carts." The pen on the welded tug hatch: "This scratches steel. It won't open it."
 
 ### Puzzle 2: The Lodger (Garden, about 3 minutes)
 - **Obstacle:** leaving by the far door brings Teo back into the Garden. The near door always leads to the Landing Hall.
 - **Clues:** the pump bangs, the Lodger flinches and the corridor twists, all together. Pim's carving, at child height: "When it's scared the hall goes round. It likes a steady hum. Pim, 7."
 - **Idea:** the pump is frightening it, so make the pump run smoothly.
 - **Actions:** look at the wheel: two pans of soil, one empty. Fill the metal cup from the bare tray. Tip it into the empty pan.
-- **Result:** the rattle becomes a hum, the Lodger uncurls, the corridor runs straight, and the Lodger follows Teo from now on. It hovers somewhere in every room after this one, and can be touched and asked about.
+- **Result:** the rattle becomes a hum, the Lodger uncurls and comes down to lean on Teo for a moment, the corridor runs straight, and the Lodger follows Teo from now on. It hovers somewhere in every room after this one, and can be touched and asked about.
 - **Wrong attempts:** switching the pump off sets off an air alarm that scares the Lodger more, so Teo switches it back on. Taking soil by hand: "It'd run through my fingers. I need something to carry it in." Sounding HORN from the Landing Hall is answered by a deep shudder from the Garden.
 
 ### Puzzle 3: Signing on (Crew Hall, about 3 minutes)
 - **Obstacle:** the far hatch opens only for crew. When Teo signs the crew book it writes: *Teo Marsh. Visitor. Aboard.*
-- **Clues:** Bettany's carving: "I cooked one supper, and the book wrote Cook. I had not been anything for some time." Osk's: "Six weeks of dishes BEFORE I signed. Book still says Visitor. Sign first, or you were never here."
+- **Clues:** Bettany's carving: "I cooked one supper, and the book wrote Cook. I had not been anything for some time." Osk's: "Six weeks of dishes BEFORE I signed. Book said Visitor. So I washed them all AGAIN. Sign first, or you were never here."
 - **Idea:** the book records what you do for the ship after you sign.
-- **Actions:** sign. Tape up the hissing window. Across the room the book scratches out *Visitor* and writes *Engineer*, and the hatch unlocks.
+- **Actions:** sign, which is a choice of its own so that nobody does it by accident. Tape up the hissing window. The hiss stops. Across the room a pen starts to scratch: the book is writing *Engineer*. The hatch unlocks.
 - **Wrong attempts:** "I fixed your bloody pump." *Visitor.* If the player taped the window before signing, Teo has to peel the tape off and stick it back on: "Same tape. Same hole. Now it counts." *Engineer.*
-- **The unfinished carving.** Pen on TELL TIL: "Tell it what?" Once she has read the note: "There's no room here for all of it." After the finale she can add one word underneath: *TOLD.*
+- **The unfinished carving.** Pen on TELL TIL: "Tell it what?" Once she has read the note: "It'd feel it here. But it only takes orders from that wall on the bridge." Looking at it then explains why the captains used paper: "The pen died halfway through the name. So they used paper." After the finale she can add one word underneath: *TOLD.*
 - **Planted for the ending**, low on a bunk: "It did the whole ship once. Everyone was cross but it was HAPPY. Pim."
 
 ### Puzzle 4: Taking turns (Tiller's Chamber, about 4 minutes)
 - **Obstacle:** the bridge stays locked while an order is being carried out, and one always is.
-- **Clues:** the lamps swap every time the engines change. The first swap plays as Teo walks in, then about every 25 seconds, pausing during speech and close-ups. (Four minutes of story time is shortened so nobody has to wait.) Tiller: "I count the minutes, so that it is fair." Four cores have printed labels, and Tiller releases a core only when asked for it by name.
+- **Clues:** the lamps swap every time the engines change. The first swap plays as Teo walks in, then about every 35 seconds, pausing during speech and close-ups. (Four minutes of story time is shortened so nobody has to wait.) Tiller: "I count the minutes, so that it is fair." Four cores have printed labels, and Tiller releases a core only when asked for it by name.
 - **Idea:** if it can't count, it can't take turns.
 - **Actions:** carve the labels into the console: CAUTION, LOYALTY, COURTESY, ARITHMETIC. ("LOYALTY. So that is what that one is.") Ask for ARITHMETIC. Tiller agrees: "Please. I would like to stop for a while." Lift it out.
 - **Result:** both lamps go dark, the station goes still, the bridge opens and **Teo's cube lights up.** "You can go now. I would." The core stays in the inventory, and can be put back and taken out again until the message is carved. The cube is lit only while the station is still.
 - **Wrong attempts:** Teo puts each wrong core back herself.
   - Without CAUTION, Tiller says flatly: "There were eight breaches when you came aboard. There are nine now. One is under this floor. I usually decide not to say."
   - Without COURTESY, it stops cushioning things: "You talk to machines so you need not talk to people."
-  - Without LOYALTY, neither captain matters: "I owe them nothing. Where do you want to go?" The engines fire so hard that Teo is thrown off her feet. When the core is back: "That was not a decision. That was damage." Teo: "It'd get me home. It wouldn't be you that did it."
+  - Without LOYALTY, neither captain matters: "I owe them nothing. Where do you want to go?" The engines fire so hard that Teo is thrown off her feet. When the core is back: "That was not a decision. That was damage." Teo: "I know. Sorry."
 - **Asking about a core and asking for it are separate choices,** so nobody removes one by accident.
 
 ### Finale: The letter (Bridge and Tiller's Chamber, about 4 minutes)
@@ -210,30 +210,31 @@ A puzzle here means an obstacle that needs one idea worked out from clues, then 
 - **Clues:** the two orders with a bare strip between them, the note, and the four plants listed in section 4.
 - **Idea:** they did tell Tiller. They told it in ink.
 - **Actions:**
-  1. Use the pen on the note. Teo: "Copy it onto what? Not that wall. Not until I know what it says." Use the pen on the cup, the only spare metal she carries. The scratches become readable: *TILLER. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you. Roux. Kaul.*
+  1. Use the pen on the note. Teo: "I could copy it. Not onto that wall, though. Whatever goes there, it obeys." Use the pen on the cup, the only spare metal she carries. ("The one thing here nobody's scratched anything into.") The scratches become readable: *TILLER. Everyone is off and safe aboard the Ninth Harbour. All 212. We counted twice. Don't wait for us. Thank you. Roux. Kaul.* She turns away from the wall and says only: "Thirty-one years."
   2. Carve the message into the bare strip. If ARITHMETIC is still out, Tiller says: "I can feel that. I cannot tell how much it is." That is the clue for step 3: without it, Tiller can't count to 212.
   3. Put ARITHMETIC back.
-- **Either order works.** Whichever of steps 2 and 3 comes last triggers the scene below, so it is staged twice: at the tank, watching the lamps, or on the bridge, hearing it through the speaker. If the core goes back first, the turns restart, but Tiller keeps the bridge open: "This door should be locked. I have left it open. Please hurry."
+- **Either order works.** Whichever of steps 2 and 3 comes last triggers the scene below, so it is staged twice: at the tank, watching the lamps, or on the bridge, hearing it through the speaker. If the core goes back first, the turns restart, but Tiller finds a way to help without breaking its rules: "I am locking the bridge door. I am doing it slowly. Please hurry."
 - **Result:** the lamps flicker and the engines start to wind up. Then Tiller begins to call the names, and this time it leaves no gaps. The engines stop. A full-screen close-up of the crew book: Pim's entry turns from *Lost* to *Ashore*. Then Osk's. Then Bettany's. Then all the rest, faster than they can be read. Tiller: "Two hundred and twelve."
 - **Wrong attempts, each one a clue:**
   - **Telling Tiller:** see the sample dialogue. It believes her, and it isn't allowed to act on it.
   - **Showing it the cup:** "You are holding something. I can only feel what is cut into me."
   - **Taping something to the strip:** "They used tape. It never felt it."
-  - **Pen on the strip before reading the note:** "Carve what? I don't know what it says yet."
+  - **Pen on the strip before reading the note:** "Not on that wall. Whatever goes there, it obeys."
   - **Teo's own scrap notice:** "Printed. Taped to a wall. I was about to do the same thing."
-  - **Her cube:** "In a minute."
+  - **Tape over a captain's order:** "It reads by touch. It'd feel the letters straight through the tape."
+  - **Her cube:** she takes it out. "One press." Then: "In a minute." The second time: "It'd go back to waiting. And I'd know."
 
 ### The last choice
 > **Tiller:** Captain Roux's turn. *(A pause.)* Captain Roux has nothing further.
 > **Tiller:** Captain Kaul's turn. Are you in danger?
 > **Teo:** No. I can go any time.
-> **Tiller:** Then both orders are finished. I do not know what comes next.
+> **Tiller:** Then both orders are finished. *(A pause.)* I do not know what comes next.
 
-Both lamps go out. The player is free to walk about first: the book can be read, name by name, and Tiller has something new to say about everything. If Teo heads anywhere but the bridge, the nearest speaker says: "There is still bare metal on that wall."
+Each lamp goes out as its order ends. The player is free to walk about first: the book can be read, name by name, and Tiller has something new to say about everything. The first time Teo walks into the Crew Hall, Garden or Landing Hall, the speaker says, once: "There is still bare metal on that wall."
 
-On the bridge there is room under the message for one more line. Teo isn't a captain, so it isn't an order. She carves an offer:
-- **COME BACK WITH ME.** Tiller: "Yes. I would like that." The engines light once and stay lit, one steady burn toward Earth, with Teo in the captain's chair. It will take months. She takes out the scrap notice, turns it over and writes a new report: *Status: not empty. Do not scrap.* The book: *Tiller. Crew. Home.* **The cost:** the 212 never learn that it got their letter.
-- **GO AND FIND THEM.** Tiller: "Yes. I would like that." Teo holds the Lodger until it hums, and the hum spreads through the hull. She presses her cube. From outside, the station folds once, twice, and is gone. The book: *Tiller. Crew. Gone after them.* **The cost:** Teo never learns whether it arrived.
+On the bridge there is room under the message for one more line. Teo: "I'm not a captain. So it isn't an order. It's only an offer." She carves it:
+- **COME BACK WITH ME.** Tiller: "Yes. I would like that." The engines light once and stay lit, one steady burn toward Earth. Months later Titan is gone from the window and there is one small blue light ahead. Teo sits in the captain's chair with the Lodger leaning on her shoulder. She takes out the scrap notice, turns it over and writes a new report: *Status: not empty. Do not scrap.* The book: *Tiller. Crew. Home.* **The cost:** the 212 never learn that it got their letter.
+- **GO AND FIND THEM.** Tiller: "You did not need to carve that one. Thank you." Teo holds the Lodger until it hums, and the hum spreads through the hull. She presses her cube and is gone, and for a moment the Lodger hums alone. From outside, the station folds once, twice, and is gone. The book: *Tiller. Crew. Gone after them.* **The cost:** Teo never learns whether it arrived.
 
 Nobody speaks after Tiller's answer. Each ending is a played-out scene of about a minute, not a caption.
 
@@ -277,7 +278,8 @@ pen on note, then pen on cup -> message carved, ARITHMETIC back (either order) -
 - **Six ships, one station.** Each room has its own door shape, floor, ceiling and material. Only the greys, the pipes, the speaker grilles and the height of the floor line are shared. Brass arches and torn curtains belong to the liner alone.
 - **Carved and printed text must look different at a glance.** Carvings are bright scratches with a dark lower edge, at least 3:1 in contrast with the wall. Print is flat, blocky and coloured. In rooms both are only suggested, and real text appears in close-ups.
 - **Teo:** 48 pixels tall. Tired and wary: head forward, shoulders down, grime on a mustard jacket, blue-grey trousers. No loose tools or buckles, because small details flicker.
-- **The Lodger:** dark rust with ragged edges, no wider than 50 pixels, its nine limbs drawn as three overlapping bundles.
+- **The Lodger:** rust with a light rim, 52 pixels wide, with one clear outline: broad wings and nine ribbons that wave as it drifts. (The first version read as a torn rag.)
+- **Whose hand:** Roux's crew carve in the warm colour of the WAIT lamp, Kaul's crew in the cold blue of the CARRY lamp.
 - **From concept to game art:** each room becomes one clean background plus separate pieces for everything that can change or be picked up. Claude reduces and cleans the backgrounds with a script and draws the small pieces. A room goes in only once it passes its "must show" list at real size and you like it.
 - **Teo is not generated frame by frame,** because generated frames never match. The approved side view is cut into head, body, arms and legs, and posed by a script.
 
@@ -318,7 +320,7 @@ Made for this game with Astra, then reduced by `tools/reduce_art.py` to real gam
 
 ![Teo Marsh](concepts/teo.png)
 
-**The Lodger:** around a pipe, uncurling, gliding.
+**The Lodger:** around a pipe, uncurling, gliding. (Only the first is still used; the gliding one was redrawn, see `concepts/source/lodger-gliding.png`.)
 
 ![The Lodger](concepts/lodger.png)
 
@@ -328,7 +330,7 @@ Everything is original, made with OpenAI's Sound plugin, one sound at a time. On
 - **Ambience:** one loop per room, over an engine drone that rises and falls with the turns. When ARITHMETIC comes out, the drone stops for the first time. That silence is the biggest sound cue in the game.
 - **Music:** four short pieces: arrival, Tiller's theme, the letter, and the ending. Silence elsewhere.
 - **Key effects:** airlock, levers, horn, pump (rattling and humming), engraving, pages turning, the Lodger's hum.
-- **No voice acting.** Each speaker has a text colour and a soft typing sound.
+- **No voice acting.** Each speaker has a text colour. Lines appear all at once, so there is no typing sound.
 
 ## 11. Credits and borrowed material
 
@@ -372,7 +374,7 @@ The technical reviewer's own tests added window resizing with clean black border
 ### Structure
 - **Drawing:** the game paints every frame into its own 320×180 image, and MoonWorks only scales it up. This needs no custom shaders and keeps every pixel on the grid. Props and characters are drawn from back to front by where they touch the floor.
 - **Rules kept apart from drawing.** Each interaction is one entry in a data file: room, item, target, what must be true, what becomes true, and which scene plays. A small rules library with no link to the engine applies them.
-- **Scenes:** one small player runs every scripted sequence as a list of steps: walk, say, wait, animate, sound, fade, close-up. The rule change is saved first and the scene plays after it, so quitting halfway loses nothing.
+- **Scenes:** one small player runs every scripted sequence as a list of steps: walk, say, wait, animate, sound, fade, close-up. The rule changes first and the scene plays after it. The save is written when the scene ends, so whoever closes the window halfway sees the scene again.
 - **Rooms:** hotspots are shapes in the data file, each with a place for Teo to stand and a direction to face. Every floor is one simple shape, so she walks in straight lines.
 - **Saving:** a numbered JSON format in the user's app data folder, written to a new file and then swapped in. Settings are stored separately.
 - **Errors:** written to a log file, with a plain message on screen. The game never waits for a sound to finish.
@@ -382,7 +384,7 @@ The technical reviewer's own tests added window resizing with clean black border
 - **Every order of actions.** It explores all 250 situations the story files allow and confirms that both endings can always be reached, that no key step can be skipped, that every item has a reply for every hotspot, and that every situation survives saving and loading.
 - **The walkthrough in section 8,** played by clicking on the real game, for both finale orders and both endings.
 - **Random clicking** for a minute from each of those situations, twice.
-- **Text and files.** All text fits, every letter can be drawn, and every picture exists.
+- **Text and files.** All text fits, every letter can be drawn, and every picture and sound exists.
 - **Window, pixels and sound,** as far as they can be tested without a window.
 
 ## 13. What needs to be made
@@ -403,7 +405,9 @@ The technical reviewer's own tests added window resizing with clean black border
 
 Each step ends with something that runs and can be checked.
 
-**Status, 29 December 2026:** steps 1 to 3 are built and pass their automatic checks, and most of step 4 (words, hints, scenes, menus) is in as well. Your checks for all of them are still to do. `play.cmd` starts the game, and `play.cmd check` opens the window, mouse and sound test. The rooms use the approved concept pictures instead of grey boxes. The view of the station from outside is a placeholder, and there is no sound yet apart from the test clip.
+**Status, 29 December 2026:** steps 1 to 6 are built, and step 7 has all its sounds in the game. You have tried the Landing Hall in step 2 (walking, items, readable text). Fullscreen and audible sound still need you: `play.cmd` starts the game and `play.cmd check` opens the window, mouse and sound test.
+
+**Playtests, 29 December 2026.** Four agents played the whole game move by move without a window: a novice (180 moves, about 16 minutes, no help needed), an adventure veteran, a critic (7.5 out of 10, "9 within reach") and a tester (no crashes, no dead ends, 24 smaller faults). Their findings are worked into this version: clearer wrong-attempt replies, a new Lodger, two different answers from Tiller at the end, both endings restaged, and the faults fixed.
 
 1. **Safe base.** Engine in the project, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
 2. **The riskiest part: the Landing Hall alone.** Teo walks, picks something up, speaks, and opens one carving. *You check:* that you like how she moves and can read the text. If not, the art method changes here.

@@ -51,7 +51,7 @@ static class Pointer
 sealed class TitleScreen : IScreen
 {
     readonly Outside _view = new();
-    readonly Choices _choices;
+    Choices _choices;
     int _x = -1, _y = -1;
     public bool DrawsPointer => true;
     public Choices List => _choices;
@@ -60,11 +60,15 @@ sealed class TitleScreen : IScreen
     {
         host.Sounds.Hold(new Dictionary<string, float>(), 2);
         host.Sounds.Music("arrival");
-        var items = new List<(string, Action, bool)>();
-        if (Saves.Read(book) is { } saved) items.Add(("Continue", () => host.Show(new RoomScreen(host, book, saved)), false));
-        items.Add(("New game", () => host.Show(new RoomScreen(host, book, Rulebook.NewGame())), false));
-        items.Add(("Quit", host.Quit, false));
-        _choices = new Choices(host.Font, 22, 164, 80, items);
+        void Start() => host.Show(new RoomScreen(host, book, Rulebook.NewGame()));
+        Choices Menu(params (string, Action, bool)[] items) => new(host.Font, 22, 164, 190, [.. items]);
+        var saved = Saves.Read(book);
+        _choices = null!;
+        void Main() => _choices = saved == null
+            ? Menu(("New game", Start, false), ("Quit", host.Quit, false))
+            : Menu(("Continue", () => host.Show(new RoomScreen(host, book, saved)), false), ("New game", Sure, false), ("Quit", host.Quit, false));
+        void Sure() => _choices = Menu(("Keep my saved game", Main, false), ("Start over and lose it", Start, false));
+        Main();
     }
 
     public void Update(Controls c)
@@ -107,7 +111,7 @@ sealed class PauseScreen(IHost host, Book book, RoomScreen game) : IScreen
         host.Settings.Volume = Math.Clamp(host.Settings.Volume + by, 0, 100);
         host.Settings.Write();
         host.Sounds.Volume(host.Settings.Volume / 100f);
-        host.Sounds.Play("airlock");
+        host.Sounds.Play("lever");
     }
 
     public void Update(Controls c)
@@ -119,7 +123,7 @@ sealed class PauseScreen(IHost host, Book book, RoomScreen game) : IScreen
 
     public void Draw(Canvas canvas)
     {
-        game.Draw(canvas);
+        game.Draw(canvas, false);
         canvas.Dim(0.3);
         canvas.Fill(108, 44, 116, 82, Canvas.Colour("08080d"));
         canvas.Frame(108, 44, 116, 82, Canvas.Colour("4a4b55"));
@@ -144,7 +148,7 @@ sealed class CreditsScreen(IHost host, Book book) : IScreen
     {
         _time += 1 / 60.0;
         host.Sounds.Hold(Nothing, 3);
-        if (_time > 3) host.Sounds.Music("ending");      // the credits start in silence
+        host.Sounds.Music(_time > 3.5 ? "ending" : null);       // the credits start in silence
         if (_time > 1.5 && (c.Click || c.Skip) || Gone > Canvas.Height + _lines.Length * Font.LineHeight + 20) host.Show(new TitleScreen(host, book));
     }
 
@@ -161,7 +165,7 @@ sealed class CreditsScreen(IHost host, Book book) : IScreen
 }
 
 /// <summary>The crew book turning from Lost to Ashore: three names slowly, then all the rest faster than they can be read.</summary>
-sealed class BookPages(Font font)
+sealed class BookPages(Font font, Action<string>? sound = null)
 {
     const int Rows = 14, PerSpread = Rows * 2;
     readonly string[] _names = File.ReadAllLines(Files.Asset("names.txt"));
@@ -169,7 +173,14 @@ sealed class BookPages(Font font)
 
     public int Count => _names.Length;
     public bool Finished => _time > 18.5;
-    public void Update(double seconds) => _time += seconds;
+    public void Update(double seconds)
+    {
+        var before = Ashore;
+        _time += seconds;
+        if (Ashore == before) return;
+        if (Ashore <= 3) sound?.Invoke("sign");                                             // the ink moving by itself
+        else if (Ashore / PerSpread != before / PerSpread || before == 3) sound?.Invoke("page");
+    }
 
     int Ashore => _time switch
     {

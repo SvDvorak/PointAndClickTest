@@ -1,5 +1,8 @@
 # The Landing Hall, once a passenger liner. Spots listed first win where two overlap.
 
+# The engines, heard in every room until ARITHMETIC comes out or both orders are finished.
+loop drone 1 if first_burn !core !done
+
 room landing "Landing Hall"
   picture landing-hall
   floor 12 114 308 150
@@ -11,7 +14,9 @@ piece battery 77 91 if !took_battery
 piece cup 200 75 if !took_cup
 piece labels_carved 252 80 if levers_carved
 piece doors_open 11 56 if corridors
-piece lodger_hover 108 14 if calm
+piece lodger_hover 98 12 floats if calm
+loop landing 1
+loop lodger_hum 0.5 if calm
 
 spot battery_spot "battery" if !took_battery
   area 76 89 86 101
@@ -20,8 +25,8 @@ spot cup_spot "metal cup" if !took_cup
   area 197 72 209 84
   stand 196 118 right
 spot friend "orange creature" if calm
-  area 108 14 158 47
-  stand 133 120 back
+  area 98 12 150 47
+  stand 126 122 back
 spot welcome "carving"
   area 77 61 89 78
   stand 83 116 back
@@ -79,17 +84,25 @@ spot lamp "lamp"
 
 enter landing if !~arrived
   set ~arrived
-  wait 1.5
-  teo: Nobody aboard. Nothing running. Good.
+  sound airlock
+  wait 3
+  teo: Seventy-three hulls, and thirty-one years without a word. Nobody aboard. Good.
+  teo: One notice to put up on the bridge, and I can go home.
 
 after landing 6 if !first_burn
+  sound name
   murmur grille Pim.
 after landing 10 if !first_burn
+  sound name
   murmur grille Osk.
 after landing 14 if !first_burn
+  sound name
   murmur grille Bettany.
 after landing 27 if !first_burn
   set first_burn
+  do first_burn
+scene first_burn
+  music none
   burn 3.5
   teo: That was an engine.
   wait 0.6
@@ -104,14 +117,15 @@ look doors
   teo: The lamp's dead. No power, no doors.
 use doors if corridors !first_burn
   set first_burn
-  burn 3.5
-  teo: That was an engine. There's nobody aboard, so who's flying it?
+  do first_burn
 use doors if corridors
   go garden
 use doors
   teo: They won't move. No power.
 with battery on doors
   teo: It's fed from that lever panel. One cell won't move it.
+look poster if levers_carved
+  teo: Rows and times, I'd guess. A sailing timetable. Nothing's sailing.
 look poster
   teo: Coloured blocks, in rows. It might be writing. It isn't any I know.
 with pen on poster if pen_on
@@ -129,11 +143,14 @@ use battery_spot
   set battery took_battery
   pose crouch
   wait 0.5
+  sound pickup
   now
   wait 0.3
   teo: Still holds a charge.
 look cart if took_battery
   teo: The slot's empty. I'll put it back. I won't, but I'll mean to.
+with battery on cart
+  teo: It can have it back when I'm done.
 look cart
   teo: A cleaning cart. It stopped halfway across the floor.
 
@@ -143,9 +160,12 @@ use cup_spot
   set cup took_cup
   pose reach
   wait 0.4
+  sound pickup
   now
   wait 0.3
   teo: Nobody's going to miss it.
+look bar if done
+  teo: They wiped the counter, and then they went. Nobody was running.
 look bar
   teo: Bottles still on the shelf. The counter's been wiped.
 look bar_carving
@@ -160,8 +180,14 @@ look levers
   teo: Three levers. The labels are the same blocks as the poster.
 use levers
   pose back
+  wait 0.2
+  sound lever_dead
   wait 0.4
-  teo: Nothing. Loose contact, probably.
+  teo: Nothing. And I've no idea which one I pulled.
+with battery on levers
+  teo: It isn't power they're short of.
+with battery on labels
+  teo: It isn't power they're short of.
 look labels if levers_carved
   open lever_labels
 look labels
@@ -169,8 +195,10 @@ look labels
   teo: Printed. I can't read a word of it.
 with pen on labels if pen_on !levers_carved
   set levers_carved
-  pose back
-  wait 1.6
+  do carve_levers
+scene carve_levers
+  pose carve
+  wait 2
   now
   open lever_labels
   teo: I copied the shapes. I didn't know what they said until I'd cut them.
@@ -178,11 +206,7 @@ with pen on labels if levers_carved
   teo: Done already.
 with pen on levers if pen_on
   set levers_carved
-  pose back
-  wait 1.6
-  now
-  open lever_labels
-  teo: I copied the shapes. I didn't know what they said until I'd cut them.
+  do carve_levers
 look vent
   teo: My own scratches. VENT.
 look corridors_lever
@@ -191,27 +215,40 @@ look horn
   teo: My own scratches. HORN.
 use vent
   pose back
+  sound lever
   wait 0.4
+  sound gust
   tremor 0.6
+  wait 0.8
   teo: A gust, and something slammed. The lever's sprung back.
 use corridors_lever if corridors
   teo: They're open.
 use corridors_lever
   set corridors
   pose back
+  sound lever
   wait 0.5
+  sound doors
   now
   tremor 0.8
   teo: It did what I told it. First thing here that has.
 use horn if !calm
   pose back
+  sound lever
   wait 0.4
+  sound horn
+  wait 2
+  sound shudder
   tremor 1.2
+  wait 1
   teo: Something moved. Something big, and close.
 use horn
   pose back
+  sound lever
   wait 0.4
+  sound horn
   tremor 0.8
+  wait 1
   teo: Sorry. I won't do that again.
 carving lever_print paper
   print: Vent. Corridors. Horn.
@@ -234,6 +271,8 @@ use ladder
   wait 0.7
 look curtains
   teo: Velvet, once. It comes apart if you breathe on it.
+look benches if done
+  teo: They'll have sat here with their bags, waiting to be called.
 look benches
   teo: The dust is even. Nobody's sat here in a long time.
 look window

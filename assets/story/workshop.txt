@@ -7,7 +7,9 @@ room workshop "Workshop"
 
 piece pen 24 69 if !took_pen
 piece tape 82 65 if !took_tape
-piece lodger_hover 112 0 if calm
+piece lodger_hover 112 2 floats if calm
+loop workshop 1
+loop lodger_hum 0.5 if calm
 
 spot pen_spot "pen-shaped tool" if !took_pen
   area 24 68 64 80
@@ -16,7 +18,7 @@ spot tape_spot "roll of tape" if !took_tape
   area 82 65 108 82
   stand 95 120 back
 spot friend "orange creature" if calm
-  area 112 0 162 30
+  area 112 2 164 37
   stand 137 122 back
 spot counter "instrument"
   area 143 29 181 68
@@ -51,14 +53,12 @@ spot pipes "pipes"
 
 after workshop 8 if !first_burn
   set first_burn
-  burn 3.5
-  teo: That was an engine.
-  wait 0.6
-  teo: There's nobody aboard. So who's flying it?
-  teo: And the cube's gone dull. It wants the station still for a whole minute.
+  do first_burn
 after workshop 12 if first_burn !~tear !core !done
   set ~tear
   burn 3
+  sound tear
+  wait 1.6
   teo: Something tore. Below me.
 after workshop 45 if first_burn ~tear !core !done
   tremor 2.6
@@ -69,25 +69,30 @@ use pen_spot
   set pen took_pen
   pose reach
   wait 0.4
+  sound pickup
   now
   wait 0.3
-  teo: Heavy. And dead. It takes a square cell, like the ones in cleaning carts.
+  teo: Heavy. And dead. It takes a square cell.
 look tape_spot
   teo: Sealing tape. For leaks.
 use tape_spot
   set tape took_tape
   pose reach
   wait 0.4
+  sound pickup
   now
   wait 0.3
   teo: I've trusted my life to worse.
 look counter
-  teo: A gauge for how real a room is. The needle says: mostly.
-look counter_carving
+  teo: A gauge with no units. The needle says: mostly.
+look counter_carving if first_burn !core !done
   open kant
   teo: Works in mine.
   wait 2
   tremor 1.4
+look counter_carving
+  open kant
+  teo: Works in mine.
 carving kant
   neat: KANT COUNTER.
   scratched: Go on. Say it out loud.
@@ -96,7 +101,9 @@ look hatch_carving
   open ejection
 carving ejection
   scratched: There isn't an ejection system. WHO DESIGNED THIS?
-  rough: We cut our way out. Three of us.
+  rough: Came with the tug. Had to cut our own way out. Three of us.
+with pen on tug_hatch if pen_on
+  teo: This scratches steel. It won't open it. And there's nothing but cold behind that one.
 look tug_hatch
   teo: It's been cut open from the inside, then welded shut again.
 use tug_hatch
@@ -105,11 +112,19 @@ look floor_hatch
   teo: Back down to the landing hall.
 use floor_hatch
   go landing
+  pose climb
+  wait 0.7
 look bench_boxes
   teo: Spare parts for a ship that isn't a ship any more.
+look workbench if done
+  teo: Everything's where a hand would leave it. And the hand's all right.
 look workbench
   teo: Everything's where a hand would leave it. Just the hand's gone.
-look work_lamp
+look work_lamp if core|done
+  teo: Steady now.
+look work_lamp if first_burn
   teo: It dips every time the engines turn over.
+look work_lamp
+  teo: Still burning. Nobody left to switch it off.
 look pipes
   teo: Cold. Whatever ran through these stopped a long time ago.

@@ -6,15 +6,20 @@ room chamber "Tiller's Chamber"
   start 46 126 right
   start 280 126 left from bridge
 
-piece lamp_amber 72 28 if !#carry !core !done
-piece lamp_blue 200 28 if #carry !core !done
+piece lamp_amber 72 28 if !#carry !core !done !#out
+piece lamp_blue 194 14 if #carry !core !done !#out
+piece slot_empty 37 68 if #no_caution
+piece slot_empty 51 68 if #no_loyalty
+piece slot_empty 65 68 if #no_courtesy
 piece slot_empty 80 68 if core
 piece cores_carved 36 95 if cores_carved
 piece bridge_door_open 270 56 if bridge_open
-piece lodger_hover 262 6 if calm
+piece lodger_hover 262 6 floats if calm
+loop chamber 1
+loop lodger_hum 0.5 if calm
 
 spot friend "orange creature"
-  area 262 6 312 39
+  area 262 6 314 41
   stand 270 122 back
 spot core_caution "first cylinder" if !cores_carved
   area 36 61 50 88
@@ -82,14 +87,15 @@ enter chamber if !met
   swap
   tremor 2.2
   wait 2.4
+  music tiller
   tiller: Good evening. You are in danger, and I am the cause. I am sorry.
   face right
   teo: Can you stop?
-  tiller: Yes. Every four minutes. Then it is the other captain's turn, and I must start again.
+  tiller: Yes. When each turn is over. Then it is the other captain's turn, and I must start again.
 
-every chamber 25 if !core !done
+every chamber 35 if !core !done
   swap
-  tremor 2.2
+  tremor 1.4
 
 look amber_lamp if done
   teo: Out. They both are.
@@ -117,31 +123,42 @@ use tank
 with core on tank if message
   set done
   clear core
-  walk 86 120
-  pose back
-  wait 0.8
-  do letter
-  now
+  do core_back_letter
 with core on tank
   clear core
+  do core_back
+scene core_back_letter
   walk 86 120
+  pose reach
+  sound core_in
+  wait 1.2
+  hide core
+  wait 0.8
   pose back
-  wait 0.6
+  do letter
+scene core_back
+  walk 86 120
+  pose reach
+  sound core_in
+  wait 1.2
+  swap blue
   now
-  swap
   tremor 2.4
-  wait 1.6
+  wait 1.8
   tiller: Thank you. Captain Kaul's turn.
-  tiller: The bridge door should be locked. I have left it open. Please hurry.
+  tiller: I am locking the bridge door. I am doing it slowly. Please hurry.
 with cup on tank if note_read !message
   tiller: You are holding something. I can only feel what is cut into me.
 with cup on tank
   tiller: You are holding something. I cannot feel what.
 with cube on tank if core
   tiller: That will work now. You should use it.
+with cube on tank if done
+  tiller: That still works. You have not used it.
+  teo: No.
 with cube on tank
   tiller: That is how you arrived. It needs me to be still.
-with notice on tank if done
+with notice on tank if note_read
   teo: No. Not any more.
 with notice on tank
   teo: Not here. Not in front of it.
@@ -154,10 +171,10 @@ topic tiller who "Who are you?" if !~who
   set ~who
   tiller: I am Tiller. I steer. I keep the rooms warm. I keep the book.
   teo: And you're alive.
-  tiller: Yes. It has not been a secret. There has been no one to ask.
+  tiller: Yes. It has not been a secret. No one has been here to ask.
 topic tiller creature "The orange creature." if ~who !done
   tiller: It always hides. It is never in danger, only upset.
-  tiller: It was hiding the night it got cold. I think it missed them too.
+  tiller: It was hiding the night it got cold. For years after, it looked in their bunks.
 topic tiller creature_done "The orange creature." if done !~whole
   set ~whole
   tiller: It is humming. It can fold much more than a corridor when it is happy.
@@ -176,7 +193,7 @@ topic tiller before "What did you do, before me?" if !core !done ~turns !~before
   set ~before
   tiller: There was no one to carry, so I waited. Each evening I called the names. I left a gap after each one.
   teo: So I set you off. Shit.
-  tiller: For thirty-one years I had no one to help. Now I have you, and the helping may kill you.
+  tiller: For thirty-one years I had no one to help. I am out of practice.
 topic tiller order "Can I just order you to stop?" if !core !done ~before !~order
   set ~order
   tiller: Are you a captain?
@@ -198,7 +215,17 @@ topic tiller note "There's a note on the bridge. It's printed." if ~saw_note !no
   tiller: I cannot feel a note. What does it say?
   teo: I can't read it.
   tiller: Then neither of us can.
-topic tiller safe "They're safe. All of them. They left you a note." if note_read !message !~told_it
+topic tiller til_done "TELL TIL was them. Their pen died." if ~til note_read !message !~til_told
+  set ~til_told
+  tiller: Then it was the start of a sentence. I always hoped so.
+topic tiller safe_quiet "They're safe. All of them. They left you a note." if note_read core !message !~told_it
+  set ~told_it
+  tiller: I have wanted that to be true for longer than I can count. That is why I am not allowed to take anyone's word for it.
+  wait 1.2
+  tiller: What did they write it in?
+  teo: Ink.
+  tiller: Ah.
+topic tiller safe "They're safe. All of them. They left you a note." if note_read !core !message !~told_it
   set ~told_it
   tiller: I have wanted that to be true for thirty-one years. That is why I am not allowed to take anyone's word for it.
   wait 1.2
@@ -211,10 +238,16 @@ topic tiller felt "Can you feel it?" if message !done
   tiller: Yes. I can feel all of it. I cannot tell how much it is.
   tiller: It has a number in it. I think I need my arithmetic for this.
 
-topic tiller crew "Where did everyone go?" if !note_read
+topic tiller crew_quiet "Where did everyone go?" if !note_read core
+  tiller: The power failed, and I went cold. When I woke, nobody answered.
+  tiller: There were a great many of them. I used to know how many.
+topic tiller crew "Where did everyone go?" if !note_read !core
   tiller: The power failed, and I went cold. When I woke, nobody answered.
   tiller: Two hundred and twelve people, and not one accounted for.
-topic tiller til "It says TELL TIL by the hatch." if ~til !note_read !~til_asked
+topic tiller til_quiet "It says TELL TIL by the hatch." if ~til core !note_read !~til_asked
+  set ~til_asked
+  tiller: It has been telling me for a long time. It never says what.
+topic tiller til "It says TELL TIL by the hatch." if ~til !core !note_read !~til_asked
   set ~til_asked
   tiller: It has been telling me for thirty-one years. It never says what.
 topic tiller door "What's behind that door?" if !bridge_open
@@ -268,8 +301,8 @@ with pen on core_arithmetic
   do carve_cores
 scene carve_cores
   walk 64 120
-  pose back
-  wait 1.6
+  pose carve
+  wait 2.2
   now
   open core_labels
   tiller: LOYALTY. So that is what that one is.
@@ -335,55 +368,84 @@ topic cores arithmetic "ARITHMETIC." if !core
   talk arithmetic
 topic cores back "Something else."
   talk tiller
+topic cores bye "That's all."
+  leave
 
 topic caution about "What does CAUTION do?"
   tiller: It decides what you would rather not hear.
 topic caution take "Give me CAUTION." if !core !done
+  walk 44 120
   pose reach
-  wait 0.8
+  sound core_out
+  wait 1.2
+  show #no_caution
+  wait 0.6
   tiller: There were eight breaches when you came aboard. There are nine now. One is under this floor. I usually decide not to say.
   wait 0.6
   teo: Right. Back it goes.
+  walk 44 120
   pose reach
-  wait 0.6
+  sound core_in
+  wait 1
+  hide #no_caution
+  wait 0.8
   tiller: I am sorry. There was a better time to tell you that.
 topic caution no "Give me CAUTION." if core
   teo: No. One's enough.
 topic caution bye "Never mind."
-  leave
+  talk cores
 
 topic loyalty about "What does LOYALTY do?"
   tiller: It is why I am still here.
 topic loyalty take "Give me LOYALTY." if !core !done
+  walk 58 120
   pose reach
-  wait 0.8
+  sound core_out
+  wait 1.2
+  show #no_loyalty
+  wait 0.6
   tiller: I owe them nothing. Where do you want to go?
-  burn 3.5
+  burn 3.5 fall
+  wait 0.8
+  pose rise
+  wait 1.2
   teo: Back. Put it back.
+  walk 58 120
   pose reach
+  sound core_in
+  wait 1
+  hide #no_loyalty
   wait 0.8
   tiller: That was not a decision. That was damage.
-  teo: It'd get me home. It wouldn't be you that did it.
+  teo: I know. Sorry.
 topic loyalty no "Give me LOYALTY." if core
   teo: No. One's enough.
 topic loyalty bye "Never mind."
-  leave
+  talk cores
 
 topic courtesy about "What does COURTESY do?"
   tiller: It chooses the words. I still have to choose what they say.
 topic courtesy take "Give me COURTESY." if !core !done
+  walk 72 120
   pose reach
-  wait 0.8
+  sound core_out
+  wait 1.2
+  show #no_courtesy
+  wait 0.6
   tiller: You talk to machines so you need not talk to people.
   wait 1.6
+  walk 72 120
   pose reach
+  sound core_in
+  wait 1
+  hide #no_courtesy
   wait 0.8
   tiller: I would not have said that.
   teo: No. You'd have thought it, though.
 topic courtesy no "Give me COURTESY." if core
   teo: No. One's enough.
 topic courtesy bye "Never mind."
-  leave
+  talk cores
 
 topic arithmetic about "What does ARITHMETIC do?"
   tiller: It counts. Minutes, breaches, names. Without it I could not tell when a turn was over.
@@ -392,28 +454,40 @@ topic arithmetic take "Give me ARITHMETIC." if !bridge_open !done
   tiller: Please. I would like to stop for a while.
   walk 86 120
   pose back
-  wait 0.4
+  wait 0.6
   pose reach
-  wait 0.8
-  now
-  wait 5
+  sound core_out
+  wait 1.4
+  music none
+  show core
+  sound stop
+  hush 9
+  wait 9
   tiller: You can go now. I would.
-  teo: The cube's lit.
   face right
-  wait 0.8
-  teo: So's the bridge door.
+  pose cube
+  sound cube
+  wait 1.6
+  teo: The cube's lit.
+  now
+  sound unlock
+  wait 1.2
+  teo: And the bridge is open.
   leave
 topic arithmetic take_again "Give me ARITHMETIC." if bridge_open !done
   set core
   tiller: Please.
   walk 86 120
   pose reach
-  wait 0.8
+  sound core_out
+  wait 1.4
   now
-  wait 2
+  sound stop
+  hush 5
+  wait 5
   leave
 topic arithmetic bye "Never mind."
-  leave
+  talk cores
 
 look empty_slot
   teo: ARITHMETIC goes here.
@@ -424,32 +498,28 @@ use empty_slot
 with core on empty_slot if message
   set done
   clear core
-  pose reach
-  wait 0.8
-  do letter
-  now
+  do core_back_letter
 with core on empty_slot
   clear core
-  pose reach
-  wait 0.6
-  now
-  swap
-  tremor 2.4
-  wait 1.6
-  tiller: Thank you. Captain Kaul's turn.
-  tiller: The bridge door should be locked. I have left it open. Please hurry.
+  do core_back
 with core on core_labels if message
   set done
   clear core
-  walk 86 120
-  pose reach
-  wait 0.8
-  do letter
-  now
+  do core_back_letter
+with core on core_labels
+  clear core
+  do core_back
+with core on named_caution
+  teo: That one's full. It goes in the gap.
+with core on named_loyalty
+  teo: That one's full. It goes in the gap.
+with core on named_courtesy
+  teo: That one's full. It goes in the gap.
 
-# The letter arrives. The rules have already changed when this plays; the lamps go out at the very end.
+# The letter arrives. The rules have already changed when this plays. Each lamp goes out as its order ends.
 
 scene letter
+  music none
   swap
   wait 0.4
   swap
@@ -457,18 +527,32 @@ scene letter
   swap
   tremor 3
   wait 2.6
+  music letter
   tiller: Pim. Osk. Bettany.
   tiller: Ama. Joss. Wen. Hallam. Dara. Ilse. Tomas. Noor.
   pages
   wait 1
   tiller: Two hundred and twelve.
   wait 2.5
+  swap amber
+  wait 0.8
   tiller: Captain Roux's turn.
   wait 2
   tiller: Captain Roux has nothing further.
+  show #out
+  sound relay
+  wait 1.6
+  hide #out
+  swap blue
+  wait 0.8
   tiller: Captain Kaul's turn. Are you in danger?
   teo: No. I can go any time.
-  tiller: Then both orders are finished. I do not know what comes next.
+  tiller: Then both orders are finished.
+  now
+  sound relay
+  sound stop
+  wait 4
+  tiller: I do not know what comes next.
 
 # The rest of the room
 
@@ -478,13 +562,18 @@ look readouts if done
   teo: Flat and slow. For the first time, I think that's good.
 look readouts
   teo: Somebody's pulse, or something like one. It's fast.
+look trolley if done
+  teo: Nobody needed it, in the end.
 look trolley
   teo: The cloth's still laid out, with nothing on it. Somebody was about to start.
+look bridge_door if bridge_open !core !done
+  teo: It's closing. So slowly I can't see it move.
 look bridge_door if bridge_open
   teo: Open.
 look bridge_door
   teo: A wheel lock, and it won't turn.
 use bridge_door if bridge_open
+  sound hatch
   go bridge
 use bridge_door
   pose back

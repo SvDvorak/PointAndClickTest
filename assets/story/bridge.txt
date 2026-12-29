@@ -5,14 +5,20 @@ room bridge "Bridge"
   floor 12 118 308 152
   start 46 126 right
 
+loop bridge 1
+loop lodger_hum 0.5 if calm
+loop lodger_hum 1.6 if #happy
+piece window_home 187 20 if #home
+piece earth 262 46 if #home
+piece chair_front 225 85 front if #home
 piece message_carved 68 60 if message
 piece offer_carved 86 69 if ended_home
 piece offer_carved 86 69 if ended_find
-piece lodger_hover 262 34 if calm
+piece lodger_hover 4 3 floats if calm
 
 spot friend "orange creature"
-  area 262 34 312 67
-  stand 270 122 back
+  area 4 3 56 37
+  stand 30 126 back
 spot order_wait "upper carving"
   area 64 25 150 57
   stand 107 120 back
@@ -47,6 +53,8 @@ spot chamber_door "chamber door"
 enter bridge if !~bridge
   set ~bridge
   wait 2
+every bridge 30 if !core !done
+  tremor 2
 
 look order_wait
   open order_wait
@@ -74,23 +82,29 @@ use message_spot
   teo: It's said. It just can't count it yet.
 
 with pen on strip if !note_read
-  teo: Carve what? I don't know what it says yet.
+  teo: Not on that wall. Whatever goes there, it obeys.
 with pen on strip if core
   set message
-  pose back
-  wait 2
+  pose carve
+  wait 2.6
   now
   open message
   wait 1
   tiller: I can feel that. I cannot tell how much it is.
 with pen on strip
   set message done
-  pose back
-  wait 2
-  now
+  pose carve
+  wait 2.6
+  show message
   open message
   wait 1
   do letter
+with pen on message_spot if done !~offer
+  set ~offer
+  pose back
+  wait 0.8
+  teo: I'm not a captain. So it isn't an order. It's only an offer.
+  talk offer
 with pen on message_spot if done
   pose back
   talk offer
@@ -98,11 +112,23 @@ with pen on message_spot
   teo: It's all there. It can't count to two hundred and twelve without its core.
 with core on message_spot
   teo: That goes back where I got it.
+with pen on order_wait if note_read
+  teo: That one's theirs to change. And they have.
 with pen on order_wait
   teo: That's a captain's order. I'm not a captain.
+with pen on order_carry if note_read
+  teo: That one's theirs to change. And they have.
 with pen on order_carry
   teo: That's a captain's order. I'm not a captain.
+with tape on order_wait
+  teo: It reads by touch. It'd feel the letters straight through the tape.
+with tape on order_carry
+  teo: It reads by touch. It'd feel the letters straight through the tape.
+with tape on message_spot
+  teo: It's cut in. It'll hold by itself.
 
+with cup on grille if note_read !message
+  tiller: You are holding something. I can only feel what is cut into me.
 with cup on strip if note_read
   tiller: You are holding something. I can only feel what is cut into me.
 with tape on strip if note_read
@@ -112,10 +138,10 @@ with tape on strip
 with notice on strip if note_read
   teo: Printed. Taped to a wall. I was about to do the same thing.
 with notice on strip
-  teo: This is the wall it goes on. In a minute.
+  teo: This is the wall it goes on. Not till I know what that other notice says.
 
 look note if note_read
-  teo: Ink. It was here the whole time.
+  teo: Ink. Their pen was dead, so they used what they had. It was here the whole time.
 look note
   set ~saw_note
   open note_print
@@ -127,13 +153,15 @@ use note
   open note_print
   teo: Printed, and taped up. I can't read a word of it.
 with pen on note if !note_read
-  teo: Copy it onto what? Not that wall. Not until I know what it says.
+  teo: I could copy it. Not onto that wall, though. Whatever goes there, it obeys.
 with pen on note
   teo: I've copied it already.
 with cup on note if !note_read
   teo: It's metal. I'd need the pen as well.
 with notice on note if note_read
   teo: They're the same thing. Mine and theirs.
+with notice on note
+  teo: There's one notice up here already. I'd like to know what it says.
 with tape on note
   teo: It's held for thirty-one years.
 carving note_print paper
@@ -145,11 +173,12 @@ look titan
 look chair
   teo: Nobody's sat there for thirty-one years.
 use chair if done
-  teo: Not without asking.
+  tiller: You may sit down. It has been empty a long time.
+  teo: Not yet.
 use chair
   teo: It isn't mine.
 look consoles
-  teo: All dead. It was never steered from here. Not really.
+  teo: All dead. It was never steered from here.
 look chamber_door
   teo: Back to Tiller.
 use chamber_door
@@ -157,24 +186,29 @@ use chamber_door
 
 # After the letter, a word from whichever speaker is nearest.
 
-enter crew if done !~wall_crew
-  set ~wall_crew
+enter crew if done !~wall
+  set ~wall
+  sound name
   murmur tiller There is still bare metal on that wall.
-enter garden if done !~wall_garden
-  set ~wall_garden
+enter garden if done !~wall
+  set ~wall
+  sound name
   murmur tiller There is still bare metal on that wall.
-enter landing if done !~wall_landing
-  set ~wall_landing
+enter landing if done !~wall
+  set ~wall
+  sound name
   murmur tiller There is still bare metal on that wall.
 
 # The offer. Teo isn't a captain, so it isn't an order. Nobody speaks after Tiller's answer.
 
 topic offer home "COME BACK WITH ME."
   set ended_home
-  wait 2
+  pose carve
+  wait 2.4
   now
   open offer_home
   wait 1.5
+  music tiller
   tiller: Yes. I would like that.
   wait 1.5
   dark 1.5
@@ -185,32 +219,45 @@ topic offer home "COME BACK WITH ME."
   wait 6
   dark 1.5
   view none
-  stand 243 118 front
+  show #home
+  stand 243 117 back
+  near
   light 1.5
-  wait 4
-  open report 8
-  wait 2
+  wait 6
+  open report 7
+  wait 3
   dark 1.5
-  open book_home 10
+  open book_home 9
   wait 1.5
   end
 topic offer find "GO AND FIND THEM."
   set ended_find
-  wait 2
+  pose carve
+  wait 2.4
   now
   open offer_find
   wait 1.5
-  tiller: Yes. I would like that.
-  wait 1
-  walk 270 122
-  pose back
-  wait 1
+  music tiller
+  tiller: You did not need to carve that one. Thank you.
+  wait 1.5
+  walk 128 128
+  face right
+  near
+  wait 1.6
   pose reach
-  wait 2
+  show #happy
+  wait 3
   tremor 5
-  wait 5
-  pose stand
-  wait 1
+  wait 4
+  away
+  wait 1.5
+  pose cube
+  sound cube
+  wait 2.6
+  dark 0.2
+  stand -60 128 right
+  light 0.4
+  wait 4
   dark 1.5
   view outside
   light 1.5
@@ -222,7 +269,7 @@ topic offer find "GO AND FIND THEM."
   view gone
   wait 6
   dark 1.5
-  open book_find 10
+  open book_find 9
   wait 1.5
   end
 topic offer wait "Not yet."
@@ -236,7 +283,7 @@ carving offer_find
   own: Roux. Kaul.
   own: GO AND FIND THEM.
 carving report paper
-  ink: Long Accord.
+  ink: Long Accord. Seventy-three hulls.
   ink: Status: not empty.
   ink: Do not scrap.
   ink: T. Marsh.

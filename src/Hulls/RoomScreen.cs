@@ -23,17 +23,20 @@ sealed class RoomScreen : IScreen
     readonly HashSet<Rule> _done = [], _heard = [];
     readonly Dictionary<Rule, double> _again = [];
     readonly Queue<Step> _steps = [];
+    readonly Dictionary<string, float> _loops = [];
 
     Room _room = null!;
     HashSet<string> _shown = [];        // what the picture shows, which may lag behind the facts during a scene
     double _hush;                       // above zero: not a sound
+    double _rest;                       // above zero: clicks don't count yet, so a double click can't start something else
+    double _drift, _nearness;           // the floating creature: its time, and how close to Teo it has come
     double _roomTime, _wait, _burn, _burnLength, _tremor, _tremorLength, _murmurLeft;
     double _light = 1, _lightGoal = 1, _lightSpeed = 1;
-    bool _playing, _moving, _reveal;
+    bool _playing, _moving, _reveal, _near, _unsaved;
     (string Who, List<string> Lines)? _speech;
     (string Who, string Text) _murmur;
     CarvingPage? _page;
-    double _pageLeft;                   // above zero: the page closes by itself
+    double _pageLeft, _pageTime;        // above zero: the page closes by itself; how long it has been open
     BookPages? _book;
     Outside? _view;                     // the station from outside, instead of the room
     string? _group;                     // the conversation that is open
@@ -45,7 +48,7 @@ sealed class RoomScreen : IScreen
 
     public Situation Now { get; }
     public bool DrawsPointer => true;
-    public bool Busy => _playing || _next != null || _teo.Walking;
+    public bool Busy => _playing || _next != null || _teo.Walking || _rest > 0;
     public bool Waiting => _speech != null || _page != null;    // for a click
     public Room Room => _room;
     public Choices? Talking => _playing ? null : _choices;
@@ -65,6 +68,7 @@ sealed class RoomScreen : IScreen
         _rules = new Rulebook(book);
         Now = now;
         _room = book.Rooms[now.Room];
+        if (now.Facts.Contains("~arrived")) host.Sounds.Music(null);     // a new game keeps the title's music for a while
         _teo.Stepped = () => host.Sounds.Play("step", 0.8f + 0.2f * (float)Random.Shared.NextDouble());
         Enter(null);
     }
@@ -84,10 +88,11 @@ sealed class RoomScreen : IScreen
         _roomTime = 0;
         _done.Clear();
         _again.Clear();
-        (_murmurLeft, _tremor) = (0, 0);
+        (_murmurLeft, _tremor, _near, _nearness) = (0, 0, false, 0);
         var start = _room.Starts.Where(s => s.From == from).Append(_room.Starts.First(s => s.From == "")).First();
         _teo.Place(start.X, start.Y, start.Facing);
         (_light, _lightGoal, _lightSpeed) = (0, 1, 2.5);
+        _rest = 0.4;
     }
 
     void Enter(string? from)
@@ -100,6 +105,7 @@ sealed class RoomScreen : IScreen
     /// <summary>Never saves a finished game, so "Continue" leads back to the last choice.</summary>
     void Save()
     {
+        _unsaved = false;
         if (!Over) _host.Save(Now);
     }
 
@@ -125,11 +131,14 @@ sealed class RoomScreen : IScreen
         _murmurLeft -= Frame;
         _tremor -= Frame;
         _hush -= Frame;
+        _drift += Frame;
+        _nearness = Math.Clamp(_nearness + (_near ? Frame : -Frame) / 1.3, 0, 1);
         Ambience();
         _light = _light < _lightGoal ? Math.Min(_lightGoal, _light + _lightSpeed * Frame) : Math.Max(_lightGoal, _light - _lightSpeed * Frame);
         if (_page != null)
         {
-            if (_pageLeft > 0 ? (_pageLeft -= Frame) <= 0 || c.Skip : c.Click || c.Look || c.Skip) (_page, _pageLeft) = (null, 0);
+            _pageTime += Frame;
+            if (_pageLeft > 0 ? (_pageLeft -= Frame) <= 0 || c.Skip || c.Click && _pageTime > 2.5 : c.Click || c.Look || c.Skip) (_page, _pageLeft) = (null, 0);
             return;
         }
         _teo.Update(Frame);
@@ -141,6 +150,7 @@ sealed class RoomScreen : IScreen
             else RunScene(c.Click || c.Look);
             return;
         }
+        if ((_rest -= Frame) > 0) c = c with { Click = false, Look = false };
         if (_choices != null)
         {
             if (c.Look || c.Skip) { (_group, _choices) = (null, null); _teo.Pose("stand"); }
@@ -158,11 +168,11 @@ sealed class RoomScreen : IScreen
     /// <summary>Keeps the right loops going for what the picture shows.</summary>
     void Ambience()
     {
-        var wanted = new Dictionary<string, float>();
+        _loops.Clear();
         if (_hush <= 0 && _view == null)
             foreach (var loop in _rules.Book.Loops.Concat(_room.Loops))
-                if (loop.When.Holds(_shown)) wanted[loop.Sound] = loop.Level;
-        _host.Sounds.Hold(wanted, _hush > 0 ? 0.2f : 0.9f);
+                if (loop.When.Holds(_shown)) _loops[loop.Sound] = loop.Level;
+        _host.Sounds.Hold(_loops, _hush > 0 ? 0.2f : 0.9f);
     }
 
     /// <summary>Things that happen by themselves: "after" once, "every" again and again.</summary>
@@ -229,11 +239,13 @@ sealed class RoomScreen : IScreen
     {
         var from = Now.Room;
         Rulebook.Apply(Now, rule);
+        // Saved when the scene is over: whoever closes the window in the middle gets to see it again.
+        if (rule.Go != null || rule.Set.Count + rule.Clear.Count > 0) _unsaved = true;
         if (rule.Go != null) (_moving, _from) = (true, from);
-        else if (rule.Set.Count + rule.Clear.Count > 0) Save();
-        if (rule.Steps.Count > 0 && rule.Verb is "after" or "every" or "enter" && rule.Steps.All(s => s.Do is "murmur" or "tremor" or "swap"))
+        if (rule.Steps.Count > 0 && rule.Verb is "after" or "every" or "enter" && rule.Steps.All(s => s.Do is "murmur" or "tremor" or "swap" or "sound"))
         {
             foreach (var step in rule.Steps) Begin(step);       // goes on in the background
+            if (_unsaved) Save();
             return;
         }
         _teo.Stop();
@@ -286,17 +298,21 @@ sealed class RoomScreen : IScreen
             case "walk": _teo.WalkTo(Number(step.Words[0]), Number(step.Words[1])); break;
             case "stand": _teo.Place(Number(step.Words[0]), Number(step.Words[1]), step.Words[2]); break;
             case "now": _shown = Now.View; break;
-            case "swap": SwapLamps(); _host.Sounds.Play("relay"); break;
+            case "show": _shown.Add(step.Text); break;          // in the picture only, until the next "now"
+            case "hide": _shown.Remove(step.Text); break;
+            case "near": _near = true; break;
+            case "away": _near = false; break;
+            case "swap": SwapLamps(step.Text); _host.Sounds.Play("relay"); break;
             case "music": _host.Sounds.Music(step.Text == "none" ? null : step.Text); break;
             case "hush": _hush = step.Number; break;
             case "sound": _host.Sounds.Play(step.Words[0]); break;
             case "open":
                 _page = new CarvingPage(_rules.Book.Carvings[step.Words[0]]);
-                _pageLeft = step.Words.Length > 1 ? Number(step.Words[1]) : 0;
+                (_pageLeft, _pageTime) = (step.Words.Length > 1 ? Number(step.Words[1]) : 0, 0);
                 if (_rules.Book.Carvings[step.Words[0]].On is var on and not "metal") _host.Sounds.Play(on == "book" ? "page" : "paper");
                 break;
-            case "pages": _book = new BookPages(_host.Font); break;
-            case "burn": _burn = _burnLength = step.Number; _teo.Pose("stagger"); _host.Sounds.Play("burn"); break;
+            case "pages": _book = new BookPages(_host.Font, name => _host.Sounds.Play(name)); break;
+            case "burn": _burn = _burnLength = step.Number; _teo.Pose(step.Words.Length > 1 ? step.Words[1] : "stagger"); _host.Sounds.Play("burn"); break;
             case "tremor": _tremor = _tremorLength = step.Number; _host.Sounds.Play("tremor", step.Number < 1.5 ? 0.5f : 1); break;
             case "arrive": Arrive(_from); break;
             case "talk": _group = step.Text; break;
@@ -314,11 +330,16 @@ sealed class RoomScreen : IScreen
         }
     }
 
-    /// <summary>The other captain's turn. Which lamp is lit belongs to the picture, not to the rules.</summary>
-    void SwapLamps()
+    /// <summary>
+    /// The other captain's turn, or the one named: "amber" waits, "blue" carries.
+    /// Which lamp is lit belongs to the picture, not to the rules.
+    /// </summary>
+    void SwapLamps(string lamp)
     {
-        if (!Now.Facts.Remove("#carry")) Now.Facts.Add("#carry");
-        if (!_shown.Remove("#carry")) _shown.Add("#carry");
+        var carry = lamp == "" ? !Now.Facts.Contains("#carry") : lamp == "blue";
+        foreach (var facts in new ISet<string>[] { Now.Facts, _shown })
+            if (carry) facts.Add("#carry"); else facts.Remove("#carry");
+        foreach (var r in _rules.Book.Rules.Where(r => r.Verb == "every" && r.Target == _room.Id)) _again[r] = _roomTime;    // a full turn from here
     }
 
     /// <summary>The station lurches: Teo is thrown back a few steps and has to catch herself.</summary>
@@ -327,7 +348,7 @@ sealed class RoomScreen : IScreen
         _burn -= Frame;
         var push = _burn / _burnLength;
         if (push > 0.55) _teo.X = Math.Clamp(_teo.X - 0.35 * (_teo.FacingLeft ? -1 : 1), _room.Floor.Left, _room.Floor.Right);
-        if (_burn <= 0) _teo.Pose("stand");
+        if (_burn <= 0 && !_teo.Down) _teo.Pose("stand");
     }
 
     void SkipScene()
@@ -338,7 +359,7 @@ sealed class RoomScreen : IScreen
             switch (step.Do)
             {
                 case "walk": _teo.Place(Number(step.Words[0]), Number(step.Words[1]), "right"); break;
-                case "stand" or "arrive" or "talk" or "leave" or "swap": Begin(step); break;
+                case "stand" or "arrive" or "talk" or "leave" or "swap" or "music": Begin(step); break;
                 case "end": _steps.Clear(); _host.Show(new CreditsScreen(_host, _rules.Book)); return;
             }
         EndScene();
@@ -347,9 +368,10 @@ sealed class RoomScreen : IScreen
     void EndScene()
     {
         _playing = false;
-        _view = null;
-        _lightGoal = 1;
+        (_view, _near) = (null, false);
+        (_lightGoal, _rest) = (1, 0.2);
         if (_moving) { _group = null; Enter(_from); return; }
+        if (_unsaved) Save();
         _shown = Now.View;
         if (!_shown.Contains(_held ?? "")) _held = null;
         _teo.Pose(_group == null ? "stand" : "back");
@@ -359,18 +381,26 @@ sealed class RoomScreen : IScreen
             : new Choices(_host.Font, 10, 176, 300, [.. topics.Select(t => (t.Label, (Action)(() => { _heard.Add(t); Play(t); }), _heard.Contains(t) && t.Steps.All(s => s.Do is not "leave" and not "talk")))]);
     }
 
-    public void Draw(Canvas canvas)
+    public void Draw(Canvas canvas) => Draw(canvas, true);
+
+    public void Draw(Canvas canvas, bool pointer)
     {
         canvas.Fill(0, 0, Canvas.Width, Canvas.Height, Canvas.Colour("08080d"));
         var (shake, light) = Lurch();
+        void Pieces(string layer)
+        {
+            foreach (var piece in _room.Pieces.Where(p => p.Layer == layer && p.When.Holds(_shown))) canvas.Draw(Load("pieces/" + piece.Picture), piece.X + shake, piece.Y);
+        }
         if (_book != null) _book.Draw(canvas);
         else if (_view != null) { _view.Draw(canvas); canvas.Dim(_light); }
         else
         {
             canvas.Draw(Load("rooms/" + _room.Picture), shake, 0);
-            foreach (var piece in _room.Pieces.Where(p => p.When.Holds(_shown))) canvas.Draw(Load("pieces/" + piece.Picture), piece.X + shake, piece.Y);
+            Pieces("");
             canvas.Fill(0, Canvas.RoomHeight, Canvas.Width, Canvas.Height - Canvas.RoomHeight, Canvas.Colour("08080d"));
             _teo.Draw(canvas, shake);
+            Pieces("front");
+            foreach (var piece in _room.Pieces.Where(p => p.Layer == "floats" && p.When.Holds(_shown))) DrawFloating(canvas, piece);
             canvas.Dim(light * _light);
             if (_reveal && !_playing && _choices == null) foreach (var s in Spots) canvas.Frame(s.Left, s.Top, s.Right - s.Left, s.Bottom - s.Top, Canvas.Colour("676973"));
             if (_murmurLeft > 0 && _page == null) Say(canvas, _murmur.Who, _host.Font.Wrap(_murmur.Text, SpeechWidth));
@@ -381,7 +411,26 @@ sealed class RoomScreen : IScreen
         if (_choices != null && !_playing) _choices.Draw(canvas, true);
         else DrawBar(canvas);
         if (!_playing && _page == null && _choices == null) DrawActionLine(canvas);
-        DrawPointer(canvas);
+        if (pointer) DrawPointer(canvas);
+    }
+
+    /// <summary>The creature drifts where it is, ribbons waving, or comes down to lean on Teo.</summary>
+    void DrawFloating(Canvas canvas, Piece piece)
+    {
+        var left = _teo.X > 200;            // which side of Teo there is room on
+        var t = _nearness * _nearness * (3 - 2 * _nearness);
+        var picture = Load("pieces/" + (_nearness > 0.4 ? "lodger_lean" : piece.Picture));
+        double x = piece.X + ((left ? _teo.X - 64 : _teo.X + 12) - piece.X) * t,
+               y = piece.Y + (_teo.Y - 53 - piece.Y) * t + 1.6 * Math.Sin(_drift * 1.1);
+        var flip = left && _nearness > 0.4;
+        for (var row = 0; row < picture.Height; row++)
+        {
+            var hang = Math.Max(0, row - 14) / (double)(picture.Height - 14);       // the ribbons, more towards their ends
+            var wave = (int)Math.Round(2 * hang * Math.Sin(_drift * 2.1 - row * 0.28));
+            for (var col = 0; col < picture.Width; col++)
+                if (picture.Pixels[row * picture.Width + (flip ? picture.Width - 1 - col : col)] is var p && p >> 24 > 127 && (int)Math.Round(y) + row < Canvas.RoomHeight)
+                    canvas.Dot((int)Math.Round(x) + col + wave, (int)Math.Round(y) + row, p);
+        }
     }
 
     (int Shake, double Light) Lurch()
@@ -407,6 +456,8 @@ sealed class RoomScreen : IScreen
             : from == null || who == "note" ? (Canvas.Width / 2, 84)
             : from.Id == "tank" ? ((from.Left + from.Right) / 2, 30 + lines.Count * Font.LineHeight)
             : ((from.Left + from.Right) / 2, from.Bottom + 4 + lines.Count * Font.LineHeight);
+        var widest = lines.Max(_host.Font.Measure) / 2 + 12;
+        if (who != "teo" && Math.Abs(Math.Clamp(middle, widest, Canvas.Width - widest) - _teo.X) < widest && _view == null) bottom = Math.Min(bottom, _teo.HeadTop - 3);     // never over her face
         var top = Math.Max(3, bottom - lines.Count * Font.LineHeight);
         for (var i = 0; i < lines.Count; i++)
         {
@@ -440,6 +491,7 @@ sealed class RoomScreen : IScreen
             (null, null) => "",
             (null, { } t) => char.ToUpperInvariant(t[0]) + t[1..],
             ({ } h, null) => $"Use {h} on ...",
+            ({ } h, { } t) when h == t => $"Use {h}",
             ({ } h, { } t) => $"Use {h} on {t}",
         };
     } }

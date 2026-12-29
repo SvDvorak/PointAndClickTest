@@ -124,11 +124,12 @@ public sealed class Check(Book book)
     void References()
     {
         var set = book.Rules.SelectMany(r => r.Set).Concat(["cube", "notice"]).ToHashSet();
-        var needs = book.Rules.Select(r => (Where: $"{r.File} line {r.Line}", r.When.Needs))
-            .Concat(book.Rooms.Values.SelectMany(r => r.Spots.Select(s => ($"spot {s.Id}", s.When.Needs)).Concat(r.Pieces.Select(p => ($"piece {p.Picture}", p.When.Needs)))))
-            .Concat(book.Items.Values.SelectMany(i => i.Icons.Select(c => ($"icon {c.Icon}", c.When.Needs))));
+        var needs = book.Rules.Select(r => (Where: $"{r.File} line {r.Line}", r.When.Facts))
+            .Concat(book.Rooms.Values.SelectMany(r => r.Spots.Select(s => ($"spot {s.Id}", s.When.Facts)).Concat(r.Pieces.Select(p => ($"piece {p.Picture}", p.When.Facts)))))
+            .Concat(book.Rooms.Values.SelectMany(r => r.Loops).Concat(book.Loops).Select(l => ($"loop {l.Sound}", l.When.Facts)))
+            .Concat(book.Items.Values.SelectMany(i => i.Icons.Select(c => ($"icon {c.Icon}", c.When.Facts))));
         foreach (var (where, list) in needs)
-            foreach (var need in list.Select(n => n.TrimStart('!')))
+            foreach (var need in list)
                 if (need[0] == '@' ? !book.Rooms.ContainsKey(need[1..]) : need[0] != '#' && !set.Contains(need)) Problem($"{where}: nothing ever makes \"{need}\" true");
         var spots = book.Rooms.Values.SelectMany(r => r.Spots).Select(s => s.Id).Concat(book.Items.Keys).ToHashSet();
         var topics = book.Rules.Where(r => r.Verb == "topic").Select(r => r.Target).ToHashSet();
@@ -142,6 +143,7 @@ public sealed class Check(Book book)
             foreach (var s in r.Steps)
             {
                 if (s.Do == "open" && !book.Carvings.ContainsKey(s.Words[0])) Problem($"{where}: there is no writing called {s.Text}");
+                if (s.Do is "show" or "hide" && s.Text[0] != '#' && !set.Contains(s.Text)) Problem($"{where}: there is no {s.Text} to {s.Do}");
                 if (s.Do == "talk" && !topics.Contains(s.Text)) Problem($"{where}: there are no topics called {s.Text}");
             }
         }

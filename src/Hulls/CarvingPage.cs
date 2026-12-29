@@ -57,12 +57,13 @@ sealed class CarvingPage
         l => l[2..].Split('|').Select(s => s.Split(' ').Select(p => p.Split(',')).Select(p => (double.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(p[1]))).ToArray()).ToArray());
 
     readonly record struct Hand(double Tall, double Small, double Wide, double Slant, double Shake, string Colour);
+    // Roux's crew cut neatly, in the warm colour of Tiller's WAIT lamp. Kaul's crew scratch, in the cold colour of CARRY.
     static readonly Dictionary<string, Hand> Hands = new()
     {
-        ["neat"] = new(9, 7, 1.15, 0, 0, "b9bbbf"),
-        ["scratched"] = new(10, 7.5, 1.15, 0.22, 0.75, "c9824e"),
+        ["neat"] = new(9, 7, 1.15, 0, 0, "d8c896"),
+        ["scratched"] = new(10, 7.5, 1.2, 0.2, 0.5, "9cc6ff"),
         ["rough"] = new(10, 8, 1.4, -0.1, 0.55, "b9bbbf"),
-        ["child"] = new(13, 11, 1.7, 0.05, 1.3, "d8c896"),
+        ["child"] = new(13, 11, 1.7, 0.05, 1.3, "eeb07a"),
         ["own"] = new(9, 7.2, 1.2, 0.06, 0.4, "f4e8c4"),
         ["ink"] = new(9, 7, 1.15, 0.12, 0.35, "35211b"),
         ["print"] = new(10, 10, 2, 0, 0, "55352a"),
