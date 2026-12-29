@@ -13,12 +13,12 @@ chamber | loop | 26 | -34 | Room tone of an old hospital ship's tank room. Thick
 bridge | loop | 26 | -40 | Nearly complete silence in a dead armoured control room. Only the faintest low air tone and, very rarely, metal contracting with cold. No music, no voices, no beeps, no machines.
 pump_rattle | loop | 12 | -27 | A big rusty wheel-driven air pump running badly out of balance: a tired rattle that builds, then a hard metal bang once every two seconds, very regular. Inside a metal room. No music.
 pump_hum | loop | 12 | -34 | Built by the script: steady motor tones, a little air, one soft turn every three seconds.
-hiss | loop | 10 | -41 | A completely even, unbroken, thin high hiss of air leaking through a tiny crack, like a slow puncture. Exactly the same loudness from start to end. No bursts, no scraping, no spraying, no other sounds.
+hiss | loop | 10 | -44 | A completely even, unbroken, thin high hiss of air leaking through a tiny crack, like a slow puncture. Exactly the same loudness from start to end. No bursts, no scraping, no spraying, no other sounds.
 lodger_hum | loop | 14 | -32 | Built by the script: a warm chord that breathes and purrs.
 
 arrival | music | 44 | -27 | Dark, lonely, sparse ambient music for an empty space station. 50 beats per minute, minor key. A low bowed string drone, a few slow, distant, detuned piano notes with long gaps, a faint metallic shimmer. Uneasy, never heroic, no drums. Fades to nothing at the end.
 tiller | music | 60 | -28 | A slow, tender, exhausted theme for an old living machine that has waited alone for thirty years. Soft low clarinet over a quiet pump organ, four long phrases, minor key, 54 beats per minute. Courteous and sad, never sentimental, no drums. Ends quietly.
-letter | music | 56 | -26 | Music for good news that comes thirty-one years late. Starts from silence with one held string note, then slowly gathers strings and soft piano, warm at last but still restrained, minor turning to major near the end, 58 beats per minute. No drums, no choir, no triumph. Fades out gently.
+letter | music | 56 | -28 | Music for good news that comes thirty-one years late. Starts from silence with one held string note, then slowly gathers strings and soft piano, warm at last but still restrained, minor turning to major near the end, 58 beats per minute. No drums, no choir, no triumph. Fades out gently.
 ending | music | 75 | -26 | Quiet closing music for a dark story that ends with a small, honest hope. Slow piano and low strings, the same lonely mood as an empty ship but settled now, 56 beats per minute. Long spaces between phrases, no drums, no swelling climax. Ends on a held chord fading to silence.
 
 burn | impact | 5 | -8 | A vast ship's old engines suddenly firing, heard from inside the hull: a violent low boom, the whole metal structure shuddering and groaning, loose things rattling and sliding, then dying away. No music, no voices.
