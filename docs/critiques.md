@@ -39,7 +39,7 @@ Judged against: dark and lonely, with humour only as people coping.
 
 ## Technical reviewer
 1. **The engine isn't in the project (blocker).** It is now the first build step. I haven't copied it in yet, because building waits for your approval.
-2. **One click can count several times while the window resizes.** The fix is known and goes in with the engine.
+2. **One click can count several times while the window resizes.** Not patched, by your decision: it is unlikely in play and repeated clicks do no harm. The fullscreen button ignores quick repeats.
 3. **Fullscreen would be stretched on this wide monitor.** Specified: 8×, centred, black at the sides.
 4. **No plan for scenes, choices, speech, depth or close-ups.** Added to sections 4 and 12.
 5. **No title screen, menu or settings.** Added.

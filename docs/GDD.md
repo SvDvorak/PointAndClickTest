@@ -282,6 +282,8 @@ pen on note, then pen on cup -> message carved, ARITHMETIC back (either order) -
 - **Teo is not generated frame by frame,** because generated frames never match. The approved side view is cut into head, body, arms and legs, and posed by a script.
 
 ### Concept images
+Astra runs at high reasoning effort from here on.
+
 Made for this game with Astra, then reduced by `tools/reduce_art.py` to real game size and the fixed palette. Shown at 4×. The full-size originals are in `concepts/source/`.
 
 **Mock game screen**, with Teo at real size:
@@ -363,7 +365,7 @@ The technical reviewer's own tests added window resizing with clean black border
 ### Engine
 - MoonWorks, built from source at commit `afc877c` (19 November 2026), on .NET 9, with ready-made Windows libraries from June 2025. Neither half is updated separately.
 - Source, libraries and checksums get copied into the project first. Until then they exist only in a temporary folder. The finished game carries its own copy of .NET.
-- **Known fault, fixed in our copy:** while a window changes size, the engine can handle one click several times (`src/Game.cs`, line 331). In the reviewer's test, one click counted seven times before the fix and once after it.
+- **Known fault, left alone:** while a window changes size, the engine can handle one click several times. Repeated clicks do no harm in this game, so the engine stays unpatched. Only the fullscreen button ignores quick repeats, because a second press would undo the first.
 - **Avoid:** the engine's greyscale image loader, which doesn't work with these libraries.
 - **Screen:** this monitor is 5120×1440, so fullscreen is 8× (2560×1440) in the middle with black at the sides. The game starts in a window at 6× (1920×1080). Clicks on the black borders are ignored, and the window can't shrink below 320×180.
 
@@ -398,7 +400,7 @@ The technical reviewer's own tests added window resizing with clean black border
 
 Each step ends with something that runs and can be checked.
 
-1. **Safe base.** Engine in the project, its fault fixed, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
+1. **Safe base.** Engine in the project, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
 2. **The riskiest part: the Landing Hall alone.** Teo walks, picks something up, speaks, and opens one carving. *You check:* that you like how she moves and can read the text. If not, the art method changes here.
 3. **The whole game in grey boxes.** Every room, rule, ending and save, with no art. *You check:* play it from start to finish.
 4. **Words and scenes.** All dialogue, hints, scenes and menus.
