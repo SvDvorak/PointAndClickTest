@@ -13,22 +13,29 @@ readonly record struct Controls(int X, int Y, bool Click, bool Look, bool Reveal
 
 interface IScreen
 {
+    /// <summary>True if the screen paints its own pointer, so the Windows one is hidden over the picture.</summary>
+    bool DrawsPointer => false;
     void Update(Controls controls);
     void Draw(Canvas canvas);
 }
 
+/// <summary>What a screen needs from its surroundings, with or without a window.</summary>
+interface IHost
+{
+    Font Font { get; }
+    Sounds Sounds { get; }
+}
+
 /// <summary>The window and the main loop.</summary>
-sealed class App : Game
+sealed class App : Game, IHost
 {
     readonly Canvas _canvas = new();
     readonly Display _display;
     long _fullscreenReady;
 
-    public readonly Font Font = new("font.txt");
-    public readonly Sounds Sounds;
+    public Font Font { get; } = new("font.txt");
+    public Sounds Sounds { get; }
     public IScreen Screen;
-    public Display Display => _display;
-    public Canvas Canvas => _canvas;
     public Window Window => MainWindow;
     public bool Fullscreen => MainWindow.ScreenMode == ScreenMode.Fullscreen;
 
@@ -41,17 +48,14 @@ sealed class App : Game
         _display = new Display(GraphicsDevice);
         Sounds = new Sounds(AudioDevice, RootTitleStorage);
         SDL.SDL_SetWindowMinimumSize(MainWindow.Handle, Canvas.Width, Canvas.Height);
-        var scale = (uint)StartScale();
+        SDL.SDL_GetDisplayUsableBounds(SDL.SDL_GetPrimaryDisplay(), out var area);
+        var scale = (uint)StartScale(area.w, area.h);
         MainWindow.SetSize(Canvas.Width * scale, Canvas.Height * scale);
         Screen = first(this);
     }
 
     /// <summary>The largest whole-number size that takes up at most four fifths of the screen height.</summary>
-    static int StartScale()
-    {
-        SDL.SDL_GetDisplayUsableBounds(SDL.SDL_GetPrimaryDisplay(), out var area);
-        return Math.Max(1, Math.Min(area.w / Canvas.Width, area.h * 4 / 5 / Canvas.Height));
-    }
+    public static int StartScale(int width, int height) => Math.Max(1, Math.Min(width / Canvas.Width, height * 4 / 5 / Canvas.Height));
 
     /// <summary>Ignores quick repeats, because a second press would undo the first.</summary>
     public void ToggleFullscreen()
@@ -71,6 +75,8 @@ sealed class App : Game
         var controls = new Controls(x, y, false, false, keys.IsDown(KeyCode.Space), keys.IsPressed(KeyCode.Escape));
         if (controls.OnPicture)
             controls = controls with { Click = Inputs.Mouse.LeftButton.IsPressed, Look = Inputs.Mouse.RightButton.IsPressed };
+        var hide = Screen.DrawsPointer && controls.OnPicture;
+        if (hide == Inputs.Mouse.Visible) { if (hide) Inputs.Mouse.Hide(); else Inputs.Mouse.Show(); }
         Screen.Update(controls);
     }
 

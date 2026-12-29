@@ -3,7 +3,8 @@ namespace Hulls;
 /// <summary>Where the game reads its content and keeps its own files.</summary>
 static class Files
 {
-    public static readonly string Home =
+    /// <summary>The player's own folder. Headless runs point it somewhere else.</summary>
+    public static string Home { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SeventyThreeHulls");
 
     static readonly object Gate = new();

@@ -400,6 +400,8 @@ The technical reviewer's own tests added window resizing with clean black border
 
 Each step ends with something that runs and can be checked.
 
+**Status, 29 December 2026:** steps 1 and 2 are built and pass their automatic checks, which run without opening a window (`SeventyThreeHulls.exe --headless FOLDER`). Your checks are still to do. `play.cmd` starts the game, and `play.cmd check` opens the window, mouse and sound test.
+
 1. **Safe base.** Engine in the project, building without internet. *You check:* fullscreen, a real click, and one sound you can hear.
 2. **The riskiest part: the Landing Hall alone.** Teo walks, picks something up, speaks, and opens one carving. *You check:* that you like how she moves and can read the text. If not, the art method changes here.
 3. **The whole game in grey boxes.** Every room, rule, ending and save, with no art. *You check:* play it from start to finish.

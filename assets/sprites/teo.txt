@@ -1,0 +1,9 @@
+size 40 54 anchor 20 52
+walk 0 8
+stand 8 2
+reach 10 2
+crouch 12 2
+stagger 14 2
+front 16 2
+back 18 2
+climb 20 2

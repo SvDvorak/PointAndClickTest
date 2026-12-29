@@ -3,12 +3,12 @@ using MoonWorks.Storage;
 
 namespace Hulls;
 
-/// <summary>Plays sound files. A missing file or sound device is logged and never stops the game.</summary>
-sealed class Sounds(AudioDevice device, TitleStorage storage)
+/// <summary>Plays sound files. A missing file is logged and never stops the game. Without a device everything is silent.</summary>
+sealed class Sounds(AudioDevice? device, TitleStorage? storage)
 {
     readonly Dictionary<string, AudioBuffer?> _loaded = [];
 
-    public void Volume(float level) => device.MasteringVoice.SetVolume(level);
+    public void Volume(float level) => device?.MasteringVoice.SetVolume(level);
 
     public AudioBuffer? Load(string name)
     {
@@ -21,7 +21,7 @@ sealed class Sounds(AudioDevice device, TitleStorage storage)
 
     public bool Play(string name)
     {
-        if (Load(name) is not { } buffer) return false;
+        if (device == null || Load(name) is not { } buffer) return false;
         var voice = device.Obtain<TransientVoice>(buffer.Format);
         voice.Submit(buffer);
         voice.Play();

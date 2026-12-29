@@ -1,6 +1,6 @@
 """Turn concept images into game-sized previews with one fixed 48-colour palette.
 
-Usage: python tools/reduce_art.py docs/concepts/source docs/concepts [assets/rooms]
+Usage: python tools/reduce_art.py docs/concepts/source docs/concepts [art/rooms]
 Rooms become 320x156 and sprites a fixed height. Previews are saved at 4x with hard pixel edges.
 With a third folder, the rooms are also saved there at real size for the game.
 """

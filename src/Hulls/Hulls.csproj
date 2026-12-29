@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\engine\MoonWorks\MoonWorks.csproj" />
+    <ProjectReference Include="..\Story\Story.csproj" />
     <None Include="..\..\engine\windows\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\**" LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

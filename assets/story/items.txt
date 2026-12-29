@@ -1,0 +1,38 @@
+# Everything Teo can carry, in the order it is shown. She has an item while the fact with its name is true.
+
+item cube "return cube"
+  icon cube
+item notice "scrap notice"
+  icon notice
+item battery "battery"
+  icon battery
+item cup "metal cup"
+  icon cup
+
+look cube if !first_burn
+  teo: My way home. One press.
+look cube
+  teo: It's gone dull. It wants the station still for a whole minute.
+use cube if !first_burn
+  teo: Not until the notice is up.
+use cube
+  teo: Nothing. Not while the floor keeps moving.
+look notice
+  teo: The scrap notice. One sheet of paper, and this place is gone.
+look battery
+  teo: A square cell. Still holds a charge.
+look cup
+  teo: A plain metal cup. Clean.
+
+with cube on *
+  teo: It only goes one place.
+with notice on *
+  teo: That goes up on the bridge. Last thing I do here.
+with battery on *
+  teo: Wrong shape for that.
+with cup on *
+  teo: That doesn't need a cup.
+with * on *
+  teo: No.
+with * on *
+  teo: That won't help.

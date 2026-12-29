@@ -1,0 +1,159 @@
+# The Landing Hall, once a passenger liner. Spots listed first win where two overlap.
+
+room landing "Landing Hall"
+  picture landing-hall
+  floor 12 114 308 150
+  start 150 138 right
+
+piece battery 77 91 if !took_battery
+piece cup 200 75 if !took_cup
+
+spot battery_spot "battery" if !took_battery
+  area 76 89 86 101
+  stand 70 119 right
+spot cup_spot "metal cup" if !took_cup
+  area 197 72 209 84
+  stand 196 118 right
+spot welcome "carving"
+  area 77 61 89 78
+  stand 83 116 back
+spot poster "poster"
+  area 63 59 77 79
+  stand 70 116 back
+spot labels "lever labels"
+  area 250 80 295 88
+  stand 272 116 back
+spot levers "levers"
+  area 250 60 295 80
+  stand 272 116 back
+spot lever_carving "carving"
+  area 256 90 290 104
+  stand 272 116 back
+spot bar_carving "carving"
+  area 193 86 209 99
+  stand 201 116 back
+spot grille "speaker"
+  area 242 27 257 43
+  stand 250 116 back
+spot doors "corridor doors"
+  area 3 48 62 107
+  stand 36 116 back
+spot cart "cleaning cart"
+  area 65 80 100 107
+  stand 82 118 back
+spot ladder "ladder"
+  area 294 10 313 107
+  stand 303 114 back
+spot curtains "curtains"
+  area 57 10 117 48
+  stand 90 118 back
+spot benches "benches"
+  area 96 81 191 107
+  stand 143 118 back
+spot window "window"
+  area 84 47 192 81
+  stand 138 118 back
+spot bar "bar"
+  area 192 54 250 107
+  stand 222 116 back
+spot lamp "lamp"
+  area 150 6 178 30
+  stand 164 130 back
+
+enter landing if !arrived
+  set arrived
+  wait 1.5
+  teo: Nobody aboard. Nothing running. Good.
+
+after landing 6 if !first_burn
+  murmur grille Pim.
+after landing 10 if !first_burn
+  murmur grille Osk.
+after landing 14 if !first_burn
+  murmur grille Bettany.
+after landing 27 if !first_burn
+  set first_burn
+  burn 3.5
+  teo: That was an engine.
+  wait 0.6
+  teo: There's nobody aboard. So who's flying it?
+  teo: And the cube's gone dull. It wants the station still for a whole minute.
+
+look doors
+  teo: The lamp's dead. No power, no doors.
+with battery on doors
+  teo: It's fed from that lever panel. One cell won't move it.
+look poster
+  teo: Coloured blocks, in rows. It might be writing. It isn't any I know.
+look welcome
+  open welcome
+carving welcome
+  neat: Welcome aboard. Wait here and someone will meet you.
+  scratched: Waited two days.
+  neat: Sorry. We had stopped expecting anyone.
+
+look battery_spot
+  teo: A square cell, still in its slot.
+use battery_spot
+  set battery took_battery
+  pose crouch
+  wait 0.5
+  now
+  wait 0.3
+  teo: Still holds a charge.
+look cart
+  teo: A cleaning cart. It stopped halfway across the floor.
+
+look cup_spot
+  teo: One cup. Somebody washed it before they left.
+use cup_spot
+  set cup took_cup
+  pose reach
+  wait 0.4
+  now
+  wait 0.3
+  teo: Nobody's going to miss it.
+look bar
+  teo: Bottles still on the shelf. The counter's been wiped.
+look bar_carving
+  open bar
+carving bar
+  scratched: Why did the captain cross the airlock?
+  scratched: Didn't. That's why we've got a new captain.
+  neat: Come up with some original material.
+  rough: She'd have laughed. Leave it up.
+
+look levers
+  teo: Three levers. The labels are the same blocks as the poster.
+use levers
+  pose back
+  wait 0.4
+  teo: Nothing. Loose contact, probably.
+look labels
+  teo: Red, yellow, blue. Printed. I can't read a word of it.
+look lever_carving
+  open levers
+carving levers
+  neat: Can't read the stencils.
+  scratched: Scratch your own in. Worked for me.
+  rough: Did. It works. I don't like how fast it answered.
+
+look grille
+  teo: A speaker. It's still warm.
+use grille if !first_burn
+  teo: A speaker. It's still warm.
+use grille
+  grille: Corridor power is off. The switches are not marked.
+
+look ladder
+  teo: Up into another ship. The rungs change halfway.
+use ladder
+  note: The way up opens in build step 3.
+look curtains
+  teo: Velvet, once. It comes apart if you breathe on it.
+look benches
+  teo: The dust is even. Nobody's sat here in a long time.
+look window
+  teo: Other ships. Bits of them. I can't see where one stops.
+look lamp
+  teo: One bulb left. Somebody chose which one to save.
