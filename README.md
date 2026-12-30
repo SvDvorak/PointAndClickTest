@@ -1,3 +1,10 @@
+<a href="https://0rwx.com/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logos/AI-X-dark.svg">
+    <img src="docs/logos/AI-X-light.svg" alt="AI:X, made by AI" title="AI:X, made by AI" width="96">
+  </picture>
+</a>
+
 # Seventy-Three Hulls
 
 > **This is an AI test project.** The project was made to see how well AI can create a short point & click adventure game by itself. Don't expect a polished game. In fact, it's a pretty bad game.
@@ -67,5 +74,7 @@ The plot, characters and dialogue are new, apart from four short carvings quoted
 
 - **Code** (`src`, `tools` and `play.cmd`): [MIT](LICENSE)
 - **Story, text, art and sound** (`assets`, `art` and `docs`): CC BY-SA 3.0, the same licence as the SCP pages
+
+The AI:X logo is from [0rwx](https://0rwx.com/) by Namtao Productions, released into the public domain (CC0).
 
 The engine is [MoonWorks](https://github.com/MoonsideGames/MoonWorks) by Evan Hemsley and contributors. It and its libraries keep their own licences, found in `engine/MoonWorks/licenses` and `engine/MoonWorks/lib`.
