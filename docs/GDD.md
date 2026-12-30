@@ -1,6 +1,6 @@
 # Seventy-Three Hulls: game design document
 
-Version 0.3, revised after two rounds of review (see `critiques.md`). Working title. Personal project, not for release.
+Version 0.3, revised after two rounds of review (see `critiques.md`). Written while the game was being made; see the README for how it turned out.
 
 ## 1. What this is
 
@@ -366,7 +366,7 @@ The technical reviewer's own tests added window resizing with clean black border
 
 ### Engine
 - MoonWorks, built from source at commit `afc877c` (19 November 2026), on .NET 9, with ready-made Windows libraries from June 2025. Neither half is updated separately.
-- Source, libraries and checksums get copied into the project first. Until then they exist only in a temporary folder. The finished game carries its own copy of .NET.
+- Source, libraries and checksums get copied into the project first. Until then they exist only in a temporary folder. The game runs on the .NET 9 installed on the machine.
 - **Known fault, left alone:** while a window changes size, the engine can handle one click several times. Repeated clicks do no harm in this game, so the engine stays unpatched. Only the fullscreen button ignores quick repeats, because a second press would undo the first.
 - **Avoid:** the engine's greyscale image loader, which doesn't work with these libraries.
 - **Screen:** this monitor is 5120×1440, so fullscreen is 8× (2560×1440) in the middle with black at the sides. The game starts in a window at 6× (1920×1080). Clicks on the black borders are ignored, and the window can't shrink below 320×180.

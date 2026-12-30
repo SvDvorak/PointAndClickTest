@@ -4,3 +4,5 @@ obj/
 *.user
 # Raw sound clips, about 100 MB. The finished ones are in assets/sounds.
 art/sounds/
+# Output of the headless checks
+check-results/
