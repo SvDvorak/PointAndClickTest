@@ -1,11 +1,11 @@
-<a href="https://0rwx.com/">
+# Seventy-Three Hulls
+
+<a href="https://0rwx.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logos/AI-X-dark.svg">
-    <img src="docs/logos/AI-X-light.svg" alt="AI:X, made by AI" title="AI:X, made by AI" width="96">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/AI-X-dark.svg">
+    <img src="docs/AI-X-light.svg" alt="AI:X, AI made" width="80">
   </picture>
 </a>
-
-# Seventy-Three Hulls
 
 > **This is an AI test project.** The project was made to see how well AI can create a short point & click adventure game by itself. Don't expect a polished game. In fact, it's a pretty bad game.
 
