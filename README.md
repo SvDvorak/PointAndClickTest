@@ -1,6 +1,6 @@
 # Seventy-Three Hulls
 
-> **This is a test.** The project was made to see how well AI can create a short point & click adventure game by itself. Don't expect a polished game.
+> **This is an AI test project.** The project was made to see how well AI can create a short point & click adventure game by itself. Don't expect a polished game. In fact, it's a pretty bad game.
 
 ![Teo beside Tiller, a brain in a tank, while a blue lamp burns](docs/screenshots/tiller.png)
 
@@ -8,7 +8,7 @@
 
 ## How did it turn out?
 
-It works, but it isn't a very good game. It runs from start to finish, with six rooms, an inventory, a talkative computer, automatic saves, music and two endings. The writing is hard to follow, though, and the puzzles don't make much sense to a human player.
+It works, but it's a bad game. It runs from start to finish, with six rooms, an inventory, a talkative computer, automatic saves, music and two endings. The writing is hard to follow, though, and the puzzles don't make much sense to a human player.
 
 That gap is the most interesting result. AI agents also playtested the game, in the roles of a novice, an adventure veteran, a critic and a tester. They caught plenty of real faults, but the critic scored it 8.5 out of 10. The first human to play it to the end disagreed.
 
