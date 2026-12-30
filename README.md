@@ -65,6 +65,7 @@ The setting is adapted from two pages on the [SCP Wiki](https://scpwiki.com), bo
 
 The plot, characters and dialogue are new, apart from four short carvings quoted from those pages. [Section 11 of the design document](docs/GDD.md#11-credits-and-borrowed-material) lists everything borrowed.
 
-The game's story, text, art and sound are shared under the same licence, CC BY-SA 3.0.
+- **Code** (`src`, `tools` and `play.cmd`): [MIT](LICENSE)
+- **Story, text, art and sound** (`assets`, `art` and `docs`): CC BY-SA 3.0, the same licence as the SCP pages
 
 The engine is [MoonWorks](https://github.com/MoonsideGames/MoonWorks) by Evan Hemsley and contributors. It and its libraries keep their own licences, found in `engine/MoonWorks/licenses` and `engine/MoonWorks/lib`.
