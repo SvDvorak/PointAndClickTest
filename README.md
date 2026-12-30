@@ -1,15 +1,10 @@
 # Seventy-Three Hulls
 
-A short, dark, 90s-style pixel art point & click adventure, and an experiment: **how far can AI agents get if you ask them to make a whole game?**
+> **This is a test.** The project was made to see how well AI can create a short point & click adventure game by itself. Don't expect a polished game.
 
-![Teo in front of Tiller, a brain in a tank, while a blue lamp burns](docs/screenshots/tiller.png)
+![Teo beside Tiller, a brain in a tank, while a blue lamp burns](docs/screenshots/tiller.png)
 
-Teo Marsh is an engineer sent to condemn the *Long Accord*, a silent station near Titan made of seventy-three ships fused together. Four minutes after she steps aboard, its engines start firing. Someone, or something, is still following orders.
-
-|  |  |
-|---|---|
-| ![The Landing Hall](docs/screenshots/landing-hall.png) | ![The workshop](docs/screenshots/workshop.png) |
-| ![The garden](docs/screenshots/garden.png) | ![The bridge](docs/screenshots/bridge.png) |
+*Seventy-Three Hulls* is a short, dark, 90s-style pixel art adventure. Teo Marsh is an engineer sent to condemn the *Long Accord*, a silent station near Titan made of seventy-three ships fused together. Four minutes after she steps aboard, its engines start firing. Someone, or something, is still following orders.
 
 ## How did it turn out?
 
